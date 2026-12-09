@@ -53,6 +53,12 @@ Templates (`is_template = true`, `owner_id null`, admin-managed) and private cus
 ### `roadmap_topics`
 `career_path_id` (cascade), `phase` 1–7 (Foundation, Core Skills, Practical Application, Advanced Skills, Projects and Portfolio, Interview Preparation, Job Readiness), `title`, `description`, `estimated_hours`, `sort_order`.
 
+### `roadmap_topic_steps` (day-by-day plans)
+`topic_id` (cascade), `day` 1–60 (unique per topic), `title`. 967 steps seed every template topic. Readable like their topic; editable by admins (templates) or the path owner (custom paths).
+
+### `user_step_progress`
+PK (`user_id`, `step_id`), `completed_at`. A row means the user has done that day. The app derives the topic status from it (none → not started, some → in progress, all → completed). `tasks.step_id` links a tracker task to one day; completing either side updates the other.
+
 ### `user_topic_progress`
 PK (`user_id`, `topic_id`); `status` enum `topic_status`.
 
