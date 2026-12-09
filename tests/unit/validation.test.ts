@@ -20,10 +20,15 @@ describe("auth schemas", () => {
     expect(passwordSchema.safeParse("a1").success).toBe(false);
   });
   it("normalises email", () => {
-    const r = signupSchema.parse({ fullName: " Priya ", email: " Priya@Example.COM ", password: "Comeback2026" });
+    const r = signupSchema.parse({ fullName: " Priya ", email: " Priya@Example.COM ", password: "Comeback2026", confirmPassword: "Comeback2026" });
     expect(r).toMatchObject({ fullName: "Priya", email: "priya@example.com" });
   });
-  it("rejects invalid emails", () => expect(signupSchema.safeParse({ fullName: "A", email: "nope", password: "Comeback2026" }).success).toBe(false));
+  it("rejects invalid emails", () => expect(signupSchema.safeParse({ fullName: "A", email: "nope", password: "Comeback2026", confirmPassword: "Comeback2026" }).success).toBe(false));
+  it("requires the confirmation to match", () => {
+    const r = signupSchema.safeParse({ fullName: "A", email: "a@example.com", password: "Comeback2026", confirmPassword: "Comeback2027" });
+    expect(r.success).toBe(false);
+    expect(r.error?.issues[0]?.path).toEqual(["confirmPassword"]);
+  });
 });
 
 describe("task schema", () => {

@@ -284,13 +284,18 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Branded Jyo Analytics emails (install the same files in the hosted project:
+      // Supabase → Authentication → Emails).
+      "template": {
+        "confirmation": {
+          "subject": "Your Jyo Analytics account has been created",
+          "content_path": "./supabase/templates/confirmation.html"
+        },
+        "recovery": {
+          "subject": "Reset your Jyo Analytics password",
+          "content_path": "./supabase/templates/recovery.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {

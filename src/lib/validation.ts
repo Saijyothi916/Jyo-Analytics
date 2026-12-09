@@ -21,11 +21,14 @@ export const passwordSchema = z
   .max(72, "Use 72 characters or fewer")
   .refine((v) => /[A-Za-z]/.test(v) && /\d/.test(v), "Include at least one letter and one number");
 
-export const signupSchema = z.object({
-  fullName: z.string().trim().min(1, "Tell us your name").max(100),
-  email: emailSchema,
-  password: passwordSchema,
-});
+export const signupSchema = z
+  .object({
+    fullName: z.string().trim().min(1, "Tell us your name").max(100),
+    email: emailSchema,
+    password: passwordSchema,
+    confirmPassword: z.string().min(1, "Please confirm your password"),
+  })
+  .refine((v) => v.password === v.confirmPassword, { message: "Passwords do not match", path: ["confirmPassword"] });
 export const loginSchema = z.object({ email: emailSchema, password: z.string().min(1, "Enter your password").max(72) });
 export const forgotSchema = z.object({ email: emailSchema });
 export const resetSchema = z

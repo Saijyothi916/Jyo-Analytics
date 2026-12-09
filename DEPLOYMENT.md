@@ -147,3 +147,16 @@ E2E_BASE_URL=https://<your-domain> npx playwright test tests/e2e/auth.spec.ts -g
 ## Rollback
 
 Vercel → **Deployments** → pick the last good deployment → **Promote to Production**. Database changes are not rolled back automatically: write a new migration that reverses the change.
+
+## Branded emails (recommended)
+
+Ready-made production templates are in `supabase/deploy/email-templates/`. Their links point straight at
+`https://jyo-analytics.vercel.app/auth/confirm?token_hash=…`, so they work from any device or email app
+and do not depend on Supabase's Site URL. Install them in Supabase → **Authentication → Emails**:
+
+| Template | Subject | Body |
+| --- | --- | --- |
+| Confirm signup | `Your Jyo Analytics account has been created` | contents of `confirmation.html` |
+| Reset password | `Reset your Jyo Analytics password` | contents of `recovery.html` |
+
+If you use a different domain, replace `https://jyo-analytics.vercel.app` in both files first.

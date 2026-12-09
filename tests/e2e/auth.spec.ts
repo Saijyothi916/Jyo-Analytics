@@ -35,16 +35,25 @@ test("sign up, onboard, sign out and sign back in", async ({ page }) => {
   await expect(page).toHaveURL(/\/dashboard/);
 });
 
-test("signup validates input", async ({ page }) => {
+test("signup validates input, including matching passwords", async ({ page }) => {
   await page.goto("/signup");
-  await page.getByRole("button", { name: "Create my account" }).click();
+  await expect(page.getByLabel("Create password", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("Confirm password", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByText("Tell us your name")).toBeVisible();
   await page.getByLabel("Your name").fill("Asha");
   await page.getByLabel("Email").fill("not-an-email");
-  await page.getByLabel("Password", { exact: true }).fill("short");
-  await page.getByRole("button", { name: "Create my account" }).click();
+  await page.getByLabel("Create password", { exact: true }).fill("short");
+  await page.getByRole("button", { name: "Create account" }).click();
   await expect(page.getByText("Enter a valid email address")).toBeVisible();
   await expect(page.getByText("Use at least 8 characters")).toBeVisible();
+
+  await page.getByLabel("Email").fill(uniqueEmail("mismatch"));
+  await page.getByLabel("Create password", { exact: true }).fill("Comeback2026");
+  await page.getByLabel("Confirm password", { exact: true }).fill("Comeback2027");
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByText("Passwords do not match")).toBeVisible();
+  await expect(page).toHaveURL(/\/signup/);
 });
 
 test("forgot password sends an email and the reset link sets a new password", async ({ page }) => {
@@ -58,7 +67,7 @@ test("forgot password sends an email and the reset link sets a new password", as
   await page.getByRole("button", { name: "Send reset link" }).click();
   await expect(page.getByText("If an account exists for that email")).toBeVisible();
 
-  const link = await latestEmailLink(email, "verify");
+  const link = await latestEmailLink(email, "auth/confirm");
   await page.goto(link);
   await page.waitForURL("**/reset-password");
   await page.getByLabel("New password", { exact: true }).fill("NewComeback2027");

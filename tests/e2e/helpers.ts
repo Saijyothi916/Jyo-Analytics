@@ -16,8 +16,9 @@ export async function signUp(page: Page, email: string, name = "Priya Sharma") {
   await page.goto("/signup");
   await page.getByLabel("Your name").fill(name);
   await page.getByLabel("Email").fill(email);
-  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
-  await page.getByRole("button", { name: "Create my account" }).click();
+  await page.getByLabel("Create password", { exact: true }).fill(PASSWORD);
+  await page.getByLabel("Confirm password", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Create account" }).click();
   await page.waitForURL("**/onboarding");
 }
 
@@ -55,6 +56,18 @@ export async function logout(page: Page) {
 }
 
 /** Reads the newest email for an address from the local Mailpit inbox. */
+export async function latestEmail(email: string) {
+  const base = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
+  for (let i = 0; i < 20; i++) {
+    const res = await fetch(`${base}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`);
+    const json = (await res.json()) as { messages?: { ID: string; Subject: string }[] };
+    const m = json.messages?.[0];
+    if (m) return (await (await fetch(`${base}/api/v1/message/${m.ID}`)).json()) as { Subject: string; HTML: string; Text: string };
+    await new Promise((r) => setTimeout(r, 500));
+  }
+  throw new Error(`No email arrived for ${email}`);
+}
+
 export async function latestEmailLink(email: string, contains: string) {
   const base = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
   for (let i = 0; i < 20; i++) {

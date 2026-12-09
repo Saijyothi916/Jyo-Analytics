@@ -45,6 +45,7 @@ export async function signUpAction(_: AuthState, formData: FormData): Promise<Au
     fullName: String(formData.get("fullName") ?? ""),
     email: String(formData.get("email") ?? ""),
     password: String(formData.get("password") ?? ""),
+    confirmPassword: String(formData.get("confirmPassword") ?? ""),
   };
   const parsed = signupSchema.safeParse(raw);
   const values = { fullName: raw.fullName, email: raw.email };
@@ -63,7 +64,10 @@ export async function signUpAction(_: AuthState, formData: FormData): Promise<Au
   // Supabase returns a user with no identities when the email is already registered
   // (and confirmations are on) — treat it the same as success to avoid account enumeration.
   if (data.session) redirect("/onboarding");
-  return { message: "Check your inbox. We sent you a link to confirm your email and start your comeback.", values };
+  return {
+    message: `Your Jyo Analytics account has been created. We've sent an email to ${parsed.data.email}. Open it and click "Confirm my account" to start your comeback.`,
+    values,
+  };
 }
 
 export async function signInAction(_: AuthState, formData: FormData): Promise<AuthState> {
@@ -110,4 +114,22 @@ export async function resetPasswordAction(_: AuthState, formData: FormData): Pro
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) return { error: friendly(error.message) };
   redirect("/dashboard?passwordUpdated=1");
+}
+
+/** Sends the sign-up confirmation email again (same message whether or not the account exists). */
+export async function resendConfirmationAction(_: AuthState, formData: FormData): Promise<AuthState> {
+  if (!isSupabaseConfigured()) return NOT_READY;
+  const raw = { email: String(formData.get("email") ?? "") };
+  const parsed = forgotSchema.safeParse(raw);
+  if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error), values: raw };
+  const supabase = await createClient();
+  const { error } = await supabase.auth.resend({
+    type: "signup",
+    email: parsed.data.email,
+    options: { emailRedirectTo: `${await origin()}/auth/callback?next=/onboarding` },
+  });
+  if (error && /rate limit|too many|seconds/i.test(error.message)) {
+    return { error: "Please wait a minute before asking for another email.", values: raw };
+  }
+  return { message: "A new confirmation email is on its way. Please use the link in the newest email.", values: raw };
 }

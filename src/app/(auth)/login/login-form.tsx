@@ -6,11 +6,13 @@ import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import { FormAlert, PasswordInput } from "../auth-form-bits";
 import { signInAction, type AuthState } from "../actions";
+import { ResendConfirmation } from "../resend-confirmation";
 
 export function LoginForm({ next, notice, error: initialError }: { next?: string; notice?: string; error?: string }) {
   const [state, action, pending] = useActionState<AuthState, FormData>(signInAction, {});
   const fe = state.fieldErrors ?? {};
   return (
+    <>
     <form action={action} className="space-y-4" noValidate>
       {notice && !state.error && <FormAlert kind="success">{notice}</FormAlert>}
       {(state.error || (initialError && !state.values)) && <FormAlert kind="error">{state.error ?? initialError}</FormAlert>}
@@ -26,5 +28,9 @@ export function LoginForm({ next, notice, error: initialError }: { next?: string
       </div>
       <Button type="submit" size="lg" className="w-full" loading={pending}>Log in</Button>
     </form>
+    {state.error?.includes("confirm your email") && state.values?.email && (
+      <ResendConfirmation email={state.values.email} />
+    )}
+    </>
   );
 }
