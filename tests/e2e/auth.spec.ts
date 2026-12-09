@@ -122,3 +122,22 @@ test("an older unconfirmed account is confirmed automatically at login", async (
   await login(page, email);
   await page.waitForURL("**/onboarding");
 });
+
+test("a signed-in user with a missing profile is repaired instead of looping", async ({ page }) => {
+  const email = uniqueEmail("noprofile");
+  const svc = serviceClient();
+  const { data } = await svc.auth.admin.createUser({ email, password: PASSWORD, email_confirm: true, user_metadata: { full_name: "Repair Me" } });
+  await svc.from("profiles").delete().eq("id", data.user!.id);
+  await login(page, email);
+  await page.waitForURL("**/onboarding");
+  await expect(page.getByLabel("What should we call you?")).toHaveValue("Repair Me");
+});
+
+test("health endpoint reports a ready database without exposing data", async ({ request }) => {
+  const res = await request.get("/api/health");
+  expect(res.status()).toBe(200);
+  const body = await res.json();
+  expect(body).toMatchObject({ ok: true, database: "ready", instantSignup: true });
+  expect(body.quotes).toBeGreaterThanOrEqual(200);
+  expect(JSON.stringify(body)).not.toMatch(/eyJ|sb_|@/);
+});
