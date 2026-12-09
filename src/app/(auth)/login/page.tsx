@@ -7,7 +7,11 @@ export const metadata: Metadata = { title: "Log in" };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const sp = await searchParams;
-  const notice = sp.signedOut ? "You have been signed out. See you soon." : undefined;
+  const notice = sp.created
+    ? "Your account has been created. Please log in to start your comeback."
+    : sp.signedOut
+      ? "You have been signed out. See you soon."
+      : undefined;
   const setupError =
     sp.setup || !isSupabaseConfigured()
       ? "Jyo Analytics is still being connected to its database. Sign-in will be available shortly."

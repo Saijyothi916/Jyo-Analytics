@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
+import { createAdminClient, findUserIdByEmail } from "@/lib/supabase/admin";
 import { fieldErrors, forgotSchema, loginSchema, resetSchema, safeNext, signupSchema } from "@/lib/validation";
 
 export type AuthState = {
@@ -51,6 +52,26 @@ export async function signUpAction(_: AuthState, formData: FormData): Promise<Au
   const values = { fullName: raw.fullName, email: raw.email };
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error), values };
 
+  // Preferred: create the account already confirmed (no confirmation email),
+  // then send the person to the login page.
+  const admin = createAdminClient();
+  if (admin) {
+    const { error } = await admin.auth.admin.createUser({
+      email: parsed.data.email,
+      password: parsed.data.password,
+      email_confirm: true,
+      user_metadata: { full_name: parsed.data.fullName },
+    });
+    if (error) {
+      if (/already|registered|exists/i.test(error.message)) {
+        return { error: "An account with this email already exists. Please log in instead.", values };
+      }
+      return { error: friendly(error.message), values };
+    }
+    redirect("/login?created=1");
+  }
+
+  // Fallback when no admin key is configured: standard email confirmation.
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email: parsed.data.email,
@@ -61,8 +82,6 @@ export async function signUpAction(_: AuthState, formData: FormData): Promise<Au
     },
   });
   if (error) return { error: friendly(error.message), values };
-  // Supabase returns a user with no identities when the email is already registered
-  // (and confirmations are on) — treat it the same as success to avoid account enumeration.
   if (data.session) redirect("/onboarding");
   return {
     message: `Your Jyo Analytics account has been created. We've sent an email to ${parsed.data.email}. Open it and click "Confirm my account" to start your comeback.`,
@@ -78,7 +97,17 @@ export async function signInAction(_: AuthState, formData: FormData): Promise<Au
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error), values };
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.signInWithPassword(parsed.data);
+  let { error } = await supabase.auth.signInWithPassword(parsed.data);
+  // Accounts created before confirmation emails were switched off may still be
+  // unconfirmed: confirm them now and try once more (the password must still match).
+  if (error && /email not confirmed/i.test(error.message)) {
+    const admin = createAdminClient();
+    const user = admin ? await findUserIdByEmail(parsed.data.email) : null;
+    if (admin && user && !user.confirmed) {
+      await admin.auth.admin.updateUserById(user.id, { email_confirm: true });
+      ({ error } = await supabase.auth.signInWithPassword(parsed.data));
+    }
+  }
   if (error) return { error: friendly(error.message), values };
   redirect(safeNext(String(formData.get("next") ?? ""), "/dashboard"));
 }

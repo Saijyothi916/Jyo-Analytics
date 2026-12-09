@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { PASSWORD, latestEmailLink, login, logout, newUser, onboard, signUp, uniqueEmail } from "./helpers";
+import { PASSWORD, latestEmailLink, login, logout, newUser, onboard, serviceClient, signUp, uniqueEmail } from "./helpers";
 
 test("landing page shows the brand and calls to action", async ({ page }) => {
   await page.goto("/");
@@ -87,4 +87,38 @@ test("forgot password does not reveal whether an account exists", async ({ page 
   await page.getByLabel("Email").fill(uniqueEmail("nobody"));
   await page.getByRole("button", { name: "Send reset link" }).click();
   await expect(page.getByText("If an account exists for that email")).toBeVisible();
+});
+
+test("sign-up sends no email and goes straight to login", async ({ page }) => {
+  const email = uniqueEmail("noemail");
+  await signUp(page, email);
+  const base = process.env.MAILPIT_URL ?? "http://127.0.0.1:54324";
+  const res = (await (await fetch(`${base}/api/v1/search?query=${encodeURIComponent(`to:${email}`)}`)).json()) as { messages?: unknown[] };
+  expect(res.messages ?? []).toHaveLength(0);
+});
+
+test("signing up twice with the same email is refused politely", async ({ page }) => {
+  const email = uniqueEmail("dupe");
+  await signUp(page, email);
+  await page.context().clearCookies(); // signed out
+  await page.goto("/signup");
+  await page.getByLabel("Your name").fill("Someone");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Create password", { exact: true }).fill(PASSWORD);
+  await page.getByLabel("Confirm password", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByText("An account with this email already exists")).toBeVisible();
+});
+
+test("an older unconfirmed account is confirmed automatically at login", async ({ page }) => {
+  const email = uniqueEmail("legacy");
+  const svc = serviceClient();
+  const { data, error } = await svc.auth.admin.createUser({ email, password: PASSWORD, email_confirm: false, user_metadata: { full_name: "Legacy User" } });
+  expect(error).toBeNull();
+  await login(page, email, "WrongPass123");
+  await expect(page.getByText("That email and password do not match")).toBeVisible();
+  const still = await svc.auth.admin.getUserById(data.user!.id);
+  expect(still.data.user?.email_confirmed_at).toBeFalsy(); // a wrong password confirms nothing
+  await login(page, email);
+  await page.waitForURL("**/onboarding");
 });

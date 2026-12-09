@@ -160,3 +160,12 @@ and do not depend on Supabase's Site URL. Install them in Supabase → **Authent
 | Reset password | `Reset your Jyo Analytics password` | contents of `recovery.html` |
 
 If you use a different domain, replace `https://jyo-analytics.vercel.app` in both files first.
+
+## Sign-up without confirmation emails
+
+Sign-up creates the account already confirmed and sends the person to the login page — no email is sent.
+This uses the server-only variable `SUPABASE_SERVICE_ROLE_KEY` (set automatically by Vercel's Supabase
+integration; Supabase → Project Settings → API Keys → service_role / secret key if you add it by hand).
+It is read only on the server and is never sent to browsers. Without it, the app falls back to email
+confirmation. Accounts created earlier that were never confirmed are confirmed automatically the next time
+the person logs in with the correct password.

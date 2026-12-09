@@ -19,6 +19,12 @@ export async function signUp(page: Page, email: string, name = "Priya Sharma") {
   await page.getByLabel("Create password", { exact: true }).fill(PASSWORD);
   await page.getByLabel("Confirm password", { exact: true }).fill(PASSWORD);
   await page.getByRole("button", { name: "Create account" }).click();
+  // Accounts are created already confirmed (no email) and the person is sent to log in.
+  await page.waitForURL("**/login?created=1");
+  await expect(page.getByText("Your account has been created. Please log in")).toBeVisible();
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Log in" }).click();
   await page.waitForURL("**/onboarding");
 }
 
