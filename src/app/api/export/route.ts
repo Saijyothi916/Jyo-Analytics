@@ -1,8 +1,10 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/env";
 
 // Lets a signed-in user download all of their own data as JSON (RLS scopes every query).
 export async function GET() {
+  if (!isSupabaseConfigured()) return NextResponse.json({ error: "Service is being set up" }, { status: 503 });
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) return NextResponse.json({ error: "Not signed in" }, { status: 401 });

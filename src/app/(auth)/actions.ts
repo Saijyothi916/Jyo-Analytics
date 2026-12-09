@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/env";
 import { fieldErrors, forgotSchema, loginSchema, resetSchema, safeNext, signupSchema } from "@/lib/validation";
 
 export type AuthState = {
@@ -22,6 +23,10 @@ async function origin() {
   return host ? `${proto}://${host}` : "http://localhost:3000";
 }
 
+const NOT_READY: AuthState = {
+  error: "Jyo Analytics is still being connected to its database. Please try again in a few minutes.",
+};
+
 // Map Supabase Auth errors to friendly, non-technical messages.
 function friendly(message: string) {
   const m = message.toLowerCase();
@@ -35,6 +40,7 @@ function friendly(message: string) {
 }
 
 export async function signUpAction(_: AuthState, formData: FormData): Promise<AuthState> {
+  if (!isSupabaseConfigured()) return NOT_READY;
   const raw = {
     fullName: String(formData.get("fullName") ?? ""),
     email: String(formData.get("email") ?? ""),
@@ -61,6 +67,7 @@ export async function signUpAction(_: AuthState, formData: FormData): Promise<Au
 }
 
 export async function signInAction(_: AuthState, formData: FormData): Promise<AuthState> {
+  if (!isSupabaseConfigured()) return NOT_READY;
   const raw = { email: String(formData.get("email") ?? ""), password: String(formData.get("password") ?? "") };
   const parsed = loginSchema.safeParse(raw);
   const values = { email: raw.email };
@@ -73,6 +80,7 @@ export async function signInAction(_: AuthState, formData: FormData): Promise<Au
 }
 
 export async function forgotPasswordAction(_: AuthState, formData: FormData): Promise<AuthState> {
+  if (!isSupabaseConfigured()) return NOT_READY;
   const raw = { email: String(formData.get("email") ?? "") };
   const parsed = forgotSchema.safeParse(raw);
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error), values: raw };
@@ -89,6 +97,7 @@ export async function forgotPasswordAction(_: AuthState, formData: FormData): Pr
 }
 
 export async function resetPasswordAction(_: AuthState, formData: FormData): Promise<AuthState> {
+  if (!isSupabaseConfigured()) return NOT_READY;
   const parsed = resetSchema.safeParse({
     password: String(formData.get("password") ?? ""),
     confirm: String(formData.get("confirm") ?? ""),

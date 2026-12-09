@@ -25,7 +25,15 @@ export function isProtectedPath(pathname: string) {
 // by Row Level Security — this is only the first line of defence.
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
-  if (!isSupabaseConfigured()) return response;
+  if (!isSupabaseConfigured()) {
+    if (isProtectedPath(request.nextUrl.pathname)) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/login";
+      url.search = "?setup=1";
+      return NextResponse.redirect(url);
+    }
+    return response;
+  }
 
   const { url, key } = getSupabaseEnv();
   const supabase = createServerClient(url, key, {
