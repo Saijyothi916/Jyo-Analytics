@@ -11,8 +11,9 @@ export async function GET() {
   const { url, key } = getSupabaseEnv();
   const supabase = createClient(url, key, { auth: { persistSession: false } });
   const count = async (table: string) => {
-    const { count, error } = await supabase.from(table).select("*", { count: "exact", head: true });
-    return error ? `error: ${error.code ?? "unknown"}` : count;
+    const { count, error, status } = await supabase.from(table).select("id", { count: "exact" }).limit(1);
+    if (error) return `error ${error.code ?? status}: ${(error.message ?? "").slice(0, 120)}`;
+    return count ?? `no count (HTTP ${status})`;
   };
   const [quotes, careerPaths] = await Promise.all([count("quotes"), count("career_paths")]);
   const ok = typeof quotes === "number" && quotes >= 200 && typeof careerPaths === "number" && careerPaths >= 16;
