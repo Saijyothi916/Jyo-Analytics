@@ -4,6 +4,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { isOwnerEmail } from "@/lib/owner";
 import { todayInTimeZone, TZ_COOKIE } from "@/lib/dates";
 import type { Profile } from "@/lib/types";
 
@@ -20,6 +21,17 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
   if (!user) return null;
   const supabase = await createClient();
   const { data } = await supabase.from("profiles").select("*").eq("id", user.id).maybeSingle();
+  if (data && (data as Profile).role !== "admin" && isOwnerEmail(user.email)) {
+    // First-admin bootstrap: only for the owner, and only while no admin exists.
+    const admin = createAdminClient();
+    if (admin) {
+      const { count } = await admin.from("profiles").select("id", { count: "exact", head: true }).eq("role", "admin");
+      if (!count) {
+        await admin.from("profiles").update({ role: "admin" }).eq("id", user.id);
+        return { ...(data as Profile), role: "admin" };
+      }
+    }
+  }
   if (data) return data as Profile;
   // Self-repair: the sign-up trigger should always create a profile. If it is
   // missing (e.g. the account was created before the database was set up),
@@ -28,6 +40,10 @@ export const getProfile = cache(async (): Promise<Profile | null> => {
   if (!admin) return null;
   const fullName = String(user.user_metadata?.full_name ?? "").slice(0, 100);
   await admin.from("profiles").upsert({ id: user.id, full_name: fullName }, { onConflict: "id", ignoreDuplicates: true });
+  if (isOwnerEmail(user.email)) {
+    const { count } = await admin.from("profiles").select("id", { count: "exact", head: true }).eq("role", "admin");
+    if (!count) await admin.from("profiles").update({ role: "admin" }).eq("id", user.id);
+  }
   // Read back through the admin client: an identical request on the user client
   // would be served from Next.js's per-render request memoisation (still empty).
   const { data: repaired } = await admin.from("profiles").select("*").eq("id", user.id).maybeSingle();

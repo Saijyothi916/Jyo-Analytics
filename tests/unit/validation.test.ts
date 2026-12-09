@@ -63,3 +63,15 @@ describe("onboarding profile schema", () => {
   it("requires a name for a custom domain", () => expect(profileSchema.safeParse({ ...base, customDomain: "" }).success).toBe(false));
   it("rejects unknown career statuses", () => expect(profileSchema.safeParse({ ...base, careerStatus: "retired" }).success).toBe(false));
 });
+
+describe("owner fingerprint", async () => {
+  const { createHash } = await import("node:crypto");
+  it("matches only the configured owner email (case- and space-insensitive)", async () => {
+    process.env.OWNER_EMAIL_SHA256 = createHash("sha256").update("owner-test@example.com").digest("hex");
+    const { isOwnerEmail } = await import("@/lib/owner");
+    expect(isOwnerEmail(" Owner-Test@Example.com ")).toBe(true);
+    expect(isOwnerEmail("someone@example.com")).toBe(false);
+    expect(isOwnerEmail(null)).toBe(false);
+    delete process.env.OWNER_EMAIL_SHA256;
+  });
+});
