@@ -1,0 +1,1 @@
+-- Local development seed. Shared content lives in migrations so it also reaches production.

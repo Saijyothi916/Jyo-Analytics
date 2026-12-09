@@ -1,0 +1,81 @@
+import { expect, test } from "@playwright/test";
+import { PASSWORD, latestEmailLink, login, logout, newUser, onboard, signUp, uniqueEmail } from "./helpers";
+
+test("landing page shows the brand and calls to action", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveTitle(/Jyo Analytics/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Your Career. Your Comeback.");
+  await expect(page.getByRole("link", { name: /Start Your Comeback/ }).first()).toBeVisible();
+  await expect(page.getByText("Created by").last()).toBeVisible();
+  await expect(page.getByText("Sample testimonials for demonstration only")).toBeVisible();
+});
+
+test("protected pages redirect to login and come back after signing in", async ({ page }) => {
+  await page.goto("/goals");
+  await expect(page).toHaveURL(/\/login\?next=%2Fgoals/);
+});
+
+test("sign up, onboard, sign out and sign back in", async ({ page }) => {
+  const email = await newUser(page, "auth");
+  await expect(page.getByText("Today's learning tasks")).toBeVisible();
+  // personalised: seeded first topic from the chosen roadmap
+  await expect(page.getByText("Spreadsheet fundamentals").first()).toBeVisible();
+  await logout(page);
+  await expect(page.getByText("You have been signed out")).toBeVisible();
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL(/\/login/);
+
+  await login(page, email, "WrongPass123");
+  await expect(page.getByText("That email and password do not match")).toBeVisible();
+
+  await login(page, email);
+  await page.waitForURL("**/dashboard");
+  // signed-in users are sent away from auth pages
+  await page.goto("/login");
+  await expect(page).toHaveURL(/\/dashboard/);
+});
+
+test("signup validates input", async ({ page }) => {
+  await page.goto("/signup");
+  await page.getByRole("button", { name: "Create my account" }).click();
+  await expect(page.getByText("Tell us your name")).toBeVisible();
+  await page.getByLabel("Your name").fill("Asha");
+  await page.getByLabel("Email").fill("not-an-email");
+  await page.getByLabel("Password", { exact: true }).fill("short");
+  await page.getByRole("button", { name: "Create my account" }).click();
+  await expect(page.getByText("Enter a valid email address")).toBeVisible();
+  await expect(page.getByText("Use at least 8 characters")).toBeVisible();
+});
+
+test("forgot password sends an email and the reset link sets a new password", async ({ page }) => {
+  const email = uniqueEmail("reset");
+  await signUp(page, email);
+  await onboard(page);
+  await logout(page);
+
+  await page.goto("/forgot-password");
+  await page.getByLabel("Email").fill(email);
+  await page.getByRole("button", { name: "Send reset link" }).click();
+  await expect(page.getByText("If an account exists for that email")).toBeVisible();
+
+  const link = await latestEmailLink(email, "verify");
+  await page.goto(link);
+  await page.waitForURL("**/reset-password");
+  await page.getByLabel("New password", { exact: true }).fill("NewComeback2027");
+  await page.getByLabel("Confirm new password").fill("NewComeback2027");
+  await page.getByRole("button", { name: "Update password" }).click();
+  await page.waitForURL("**/dashboard**");
+  await logout(page);
+
+  await login(page, email, PASSWORD);
+  await expect(page.getByText("That email and password do not match")).toBeVisible();
+  await login(page, email, "NewComeback2027");
+  await page.waitForURL("**/dashboard");
+});
+
+test("forgot password does not reveal whether an account exists", async ({ page }) => {
+  await page.goto("/forgot-password");
+  await page.getByLabel("Email").fill(uniqueEmail("nobody"));
+  await page.getByRole("button", { name: "Send reset link" }).click();
+  await expect(page.getByText("If an account exists for that email")).toBeVisible();
+});

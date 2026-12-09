@@ -1,0 +1,166 @@
+@import "tailwindcss";
+@import "@fontsource-variable/plus-jakarta-sans";
+@import "@fontsource-variable/inter";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ---------------------------------------------------------------------------
+   Jyo Analytics design tokens
+   Primary: deep lavender / purple · Secondary: soft lavender
+   Background: warm white · Accent: soft peach & subtle pink · Text: charcoal
+   All text/background pairs below meet WCAG AA contrast.
+--------------------------------------------------------------------------- */
+:root {
+  --background: #fbf9f7;
+  --surface: #ffffff;
+  --surface-2: #f6f2f8;
+  --foreground: #221d2a;
+  --muted-foreground: #5f5869;
+  --border: #e9e3ee;
+  --input: #ddd5e4;
+
+  --primary: #5b3e96;
+  --primary-hover: #4c3281;
+  --primary-foreground: #ffffff;
+  --lavender: #efe9f8;
+  --lavender-strong: #ddd0f2;
+  --lavender-foreground: #44307a;
+
+  --peach: #fde6d9;
+  --peach-strong: #f6b896;
+  --peach-foreground: #8a3f16;
+  --pink: #fbe3ea;
+  --pink-foreground: #8f2d4c;
+
+  --success: #256a4b;
+  --success-soft: #e3f3eb;
+  --warning: #9a5b00;
+  --warning-soft: #fdf1dc;
+  --danger: #b3261e;
+  --danger-soft: #fbe6e4;
+
+  --ring: #7d5fc0;
+  --chart-1: #6a4bb0;
+  --chart-2: #c9693a;
+  --chart-3: #e9e1f5;
+  --shadow-card: 0 1px 2px rgb(34 29 42 / 0.04), 0 4px 16px -6px rgb(34 29 42 / 0.08);
+  --shadow-pop: 0 12px 40px -12px rgb(50 30 90 / 0.25);
+}
+
+.dark {
+  --background: #131017;
+  --surface: #1b1720;
+  --surface-2: #231e2a;
+  --foreground: #f1edf5;
+  --muted-foreground: #b2a9bd;
+  --border: #332c3c;
+  --input: #3d3547;
+
+  --primary: #b9a0f0;
+  --primary-hover: #cbb7f5;
+  --primary-foreground: #1d1330;
+  --lavender: #2a2238;
+  --lavender-strong: #3a2e50;
+  --lavender-foreground: #d7c8f7;
+
+  --peach: #3a261d;
+  --peach-strong: #f0a882;
+  --peach-foreground: #f6c3a6;
+  --pink: #3a2029;
+  --pink-foreground: #f3b6c8;
+
+  --success: #6fcf9f;
+  --success-soft: #19312a;
+  --warning: #f0b860;
+  --warning-soft: #352a17;
+  --danger: #f28b82;
+  --danger-soft: #3a1f1e;
+
+  --ring: #b9a0f0;
+  --chart-1: #9a7ce0;
+  --chart-2: #e07f50;
+  --chart-3: #3a2e50;
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3), 0 4px 16px -6px rgb(0 0 0 / 0.4);
+  --shadow-pop: 0 12px 40px -12px rgb(0 0 0 / 0.6);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-foreground: var(--foreground);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-lavender: var(--lavender);
+  --color-lavender-strong: var(--lavender-strong);
+  --color-lavender-foreground: var(--lavender-foreground);
+  --color-peach: var(--peach);
+  --color-peach-strong: var(--peach-strong);
+  --color-peach-foreground: var(--peach-foreground);
+  --color-pink: var(--pink);
+  --color-pink-foreground: var(--pink-foreground);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-ring: var(--ring);
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Plus Jakarta Sans Variable", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.25rem;
+  --radius-2xl: 1.5rem;
+
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
+
+  --animate-fade-up: fade-up 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-shimmer: shimmer 1.6s linear infinite;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes shimmer {
+    from { background-position: -200% 0; }
+    to { background-position: 200% 0; }
+  }
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4 { font-family: var(--font-display); letter-spacing: -0.02em; }
+  ::selection { background: var(--lavender-strong); color: var(--foreground); }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  input, textarea, select, button { font: inherit; }
+  [type="date"]::-webkit-calendar-picker-indicator { opacity: 0.6; cursor: pointer; }
+  .dark [type="date"]::-webkit-calendar-picker-indicator,
+  .dark [type="time"]::-webkit-calendar-picker-indicator { filter: invert(1); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
