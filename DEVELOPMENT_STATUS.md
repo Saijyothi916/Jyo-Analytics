@@ -2,9 +2,11 @@
 
 _Last updated: 9 December 2026_
 
+**Live:** https://jyo-analytics.vercel.app (Vercel, auto-deploys from `main`) · database: Supabase via Vercel's integration · health: `/api/health`
+
 ## Overall
 
-All modules in the master brief are implemented, connected to the database and covered by automated tests (see TESTING_REPORT.md). The remaining step is **live deployment**, which needs your GitHub, Supabase and Vercel accounts (DEPLOYMENT.md walks through it).
+All modules in the master brief are implemented, connected to the database, covered by automated tests (see TESTING_REPORT.md) and **deployed**. A full user journey (sign-up → login → onboarding → dashboard → saving a task → all main pages → phone layout → sign-out) was verified on the live site with no browser errors.
 
 ## Completed and tested
 
@@ -25,17 +27,17 @@ All modules in the master brief are implemented, connected to the database and c
 | Admin panel (users & roles, career categories, roadmaps & topics, quotes, AI tools, prompts, resources, health) | ✅ |
 | Database: migrations, RLS on every table, admin RPCs, explicit grants | ✅ |
 | Security review and fixes (critical role-escalation bug fixed) | ✅ |
-| Automated tests: unit (64), database/RLS (31), E2E incl. accessibility (28 + 1) | ✅ |
+| Automated tests: unit (65), database/RLS (31), E2E incl. accessibility (38 + 1) | ✅ |
+| Sign-up: create + confirm password, account created instantly (no email), redirect to login | ✅ |
 | CI workflow (GitHub Actions), `.env.example`, Vercel config | ✅ |
 | Documentation: README, SETUP, DEPLOYMENT, TESTING_REPORT, DATABASE_SCHEMA | ✅ |
 
-## Pending — needs your accounts / credentials
+## Pending
 
-1. Create the GitHub repository and push (`git push`); the local repository is committed and ready.
-2. Create the Supabase project, run `npx supabase db push`, set Auth URLs, configure custom SMTP.
-3. Import into Vercel with the three environment variables and deploy.
-4. Promote your account to admin with the SQL in DEPLOYMENT.md § Step 6.
-5. Run the live-site checklist (DEPLOYMENT.md § Step 7).
+1. Promote the owner's account to admin (SQL in DEPLOYMENT.md § Step 6).
+2. Supabase → Authentication → URL Configuration: set Site URL to the live address so password-reset emails link correctly (sign-up no longer sends emails).
+3. Optional: install the branded email templates and custom SMTP for higher email volume.
+4. Delete the test accounts created while verifying the live site (Supabase → Authentication → Users; emails starting `jyo.`).
 
 ## Known limitations
 
