@@ -153,7 +153,7 @@ export function SettingsForms({ profile, email }: { profile: Profile; email: str
             <form action="/auth/signout" method="post"><Button type="submit" variant="ghost" className="w-full text-danger"><LogOut /> Sign out</Button></form>
           </CardContent>
         </Card>
-        <p className="px-1 text-center font-display text-xs font-bold uppercase tracking-[0.16em] text-primary">Always the comeback should be stronger. · Created by Saijyothi</p>
+        <p className="px-1 text-center font-display text-xs font-bold uppercase tracking-[0.16em] text-primary">Your One-Path Gateway to a Stronger Career · Created by Saijyothi</p>
       </div>
     </div>
   );

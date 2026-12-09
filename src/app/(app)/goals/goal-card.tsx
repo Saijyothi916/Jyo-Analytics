@@ -29,7 +29,7 @@ export function GoalCard({ goal, today, paths }: { goal: Goal; today: string; pa
     setProgress(v);
     const r = await setGoalProgress(goal.id, v);
     if (!r.ok) toast.error(r.error);
-    else if (v === 100) toast.success("Goal completed! Always the comeback should be stronger.");
+    else if (v === 100) toast.success("Goal completed! One more step on your path to a stronger career.");
   });
 
   return (

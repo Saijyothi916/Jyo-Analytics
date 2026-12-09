@@ -6,7 +6,7 @@ import { getSiteUrl } from "@/lib/env";
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
   title: {
-    default: "Jyo Analytics — Always the comeback should be stronger",
+    default: "Jyo Analytics — Your One-Path Gateway to a Stronger Career",
     template: "%s · Jyo Analytics",
   },
   description:
@@ -18,10 +18,15 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: "Jyo Analytics",
-    title: "Jyo Analytics — Your Career. Your Comeback. Your Stronger Future.",
-    description: "Daily learning tracker, career roadmaps, AI learning hub and job readiness tools. Created by Saijyothi.",
+    title: "Jyo Analytics — Your One-Path Gateway to a Stronger Career",
+    description: "Daily learning tracker, 16 career roadmaps, AI learning hub and job-readiness tools in one place. Created by Saijyothi.",
+    url: "/",
   },
-  twitter: { card: "summary_large_image" },
+  twitter: {
+    card: "summary_large_image",
+    title: "Jyo Analytics — Your One-Path Gateway to a Stronger Career",
+    description: "Daily learning tracker, 16 career roadmaps, AI learning hub and job-readiness tools in one place.",
+  },
   appleWebApp: { capable: true, title: "Jyo Analytics", statusBarStyle: "default" },
 };
 

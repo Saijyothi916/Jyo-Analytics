@@ -57,7 +57,7 @@ export function AppShell({
         </nav>
         <div className="m-3 rounded-2xl bg-surface-2 p-4">
           <p className="font-display text-[11px] font-bold uppercase leading-relaxed tracking-[0.14em] text-primary">
-            Always the comeback should be stronger.
+            Your One-Path Gateway to a Stronger Career
           </p>
           <p className="mt-1 text-xs text-muted-foreground">Created by Saijyothi</p>
         </div>

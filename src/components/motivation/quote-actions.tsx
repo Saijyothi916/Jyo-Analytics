@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { setFavoriteQuote } from "@/app/(app)/motivation/actions";
 
 export function shareText(text: string) {
-  return `“${text}”\n\n— Jyo Analytics · Always the comeback should be stronger.`;
+  return `“${text}”\n\n— Jyo Analytics · Your One-Path Gateway to a Stronger Career`;
 }
 
 export async function shareQuote(text: string) {

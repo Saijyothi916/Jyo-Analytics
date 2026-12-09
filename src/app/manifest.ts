@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Jyo Analytics",
     short_name: "Jyo",
-    description: "Career comeback, skill development and productivity. Always the comeback should be stronger.",
+    description: "Your One-Path Gateway to a Stronger Career. Career comeback, skill development and job readiness.",
     start_url: "/dashboard",
     display: "standalone",
     background_color: "#fbf9f7",

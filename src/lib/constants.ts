@@ -5,7 +5,7 @@ import type {
 
 export const BRAND = {
   name: "Jyo Analytics",
-  tagline: "Always the comeback should be stronger.",
+  tagline: "Your One-Path Gateway to a Stronger Career",
   creator: "Created by Saijyothi",
 } as const;
 

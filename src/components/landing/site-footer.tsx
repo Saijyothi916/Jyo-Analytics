@@ -9,7 +9,7 @@ export function SiteFooter() {
         <div>
           <Logo />
           <p className="mt-4 max-w-sm font-display text-sm font-semibold uppercase tracking-[0.14em] text-primary">
-            Always the comeback should be stronger.
+            Your One-Path Gateway to a Stronger Career
           </p>
           <p className="mt-3 max-w-sm text-sm text-muted-foreground">
             A career comeback, skill development and productivity platform for returners, freshers, job seekers and career switchers.

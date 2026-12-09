@@ -11,7 +11,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
           <Logo />
         </div>
         <div className="relative mt-auto max-w-md">
-          <p className="font-display text-sm font-bold uppercase tracking-[0.18em] opacity-95">Always the comeback should be stronger.</p>
+          <p className="font-display text-sm font-bold uppercase tracking-[0.18em] opacity-95">Your One-Path Gateway to a Stronger Career</p>
           <blockquote className="mt-6 font-display text-3xl font-semibold leading-snug">
             “Take your time, learn your skills, and trust your comeback.”
           </blockquote>

@@ -1,6 +1,6 @@
 # Jyo Analytics
 
-**ALWAYS THE COMEBACK SHOULD BE STRONGER.**
+**YOUR ONE-PATH GATEWAY TO A STRONGER CAREER**
 *Created by Saijyothi*
 
 Jyo Analytics is a career comeback, skill development, motivation and productivity platform. It helps women returning after career breaks, mothers restarting their professional journeys, freshers, job seekers, career switchers and working professionals rebuild confidence, learn job-ready skills and take one meaningful step every day.

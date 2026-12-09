@@ -121,7 +121,7 @@ export default function HomePage() {
           <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-16 pt-10 sm:px-6 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:pb-24">
             <div className="animate-fade-up">
               <Badge tone="lavender" className="px-3 py-1 text-[13px]">
-                <Sparkles /> Always the comeback should be stronger
+                <Sparkles /> Your One-Path Gateway to a Stronger Career
               </Badge>
               <h1 className="mt-6 text-[2.5rem] font-extrabold leading-[1.05] sm:text-6xl">
                 Your Career. Your Comeback.{" "}
@@ -380,7 +380,7 @@ export default function HomePage() {
                 <Link href="/signup">Start Your Comeback <ArrowRight /></Link>
               </Button>
               <p className="mt-6 font-display text-xs font-bold uppercase tracking-[0.18em] text-primary">
-                Always the comeback should be stronger.
+                Your One-Path Gateway to a Stronger Career
               </p>
             </div>
           </div>
