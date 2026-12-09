@@ -152,7 +152,7 @@ export async function deleteTemplatePath(id: string): Promise<ActionResult> {
   return { ok: true, message: "Career path deleted" };
 }
 
-export async function saveTopic(pathId: string, topicId: string | null, input: z.input<typeof topicSchema>): Promise<ActionResult> {
+export async function saveTopic(pathId: string, topicId: string | null, input: z.input<typeof topicSchema>, dailyPlan?: string): Promise<ActionResult> {
   await requireAdmin();
   if (!uuid.safeParse(pathId).success) return fail("Invalid path");
   const parsed = topicSchema.safeParse(input);
@@ -160,10 +160,24 @@ export async function saveTopic(pathId: string, topicId: string | null, input: z
   const v = parsed.data;
   const row = { phase: v.phase, title: v.title, description: v.description, estimated_hours: v.estimatedHours };
   const supabase = await createClient();
-  const { error } = topicId
-    ? await supabase.from("roadmap_topics").update(row).eq("id", topicId).eq("career_path_id", pathId)
-    : await supabase.from("roadmap_topics").insert({ ...row, career_path_id: pathId, sort_order: 999 });
-  if (error) return dbFail(error, "Could not save the topic.");
+  const res = topicId
+    ? await supabase.from("roadmap_topics").update(row).eq("id", topicId).eq("career_path_id", pathId).select("id").single()
+    : await supabase.from("roadmap_topics").insert({ ...row, career_path_id: pathId, sort_order: 999 }).select("id").single();
+  if (res.error || !res.data) return dbFail(res.error, "Could not save the topic.");
+  if (dailyPlan !== undefined) {
+    // Replace the day-by-day plan only if it actually changed (keeps users' ticks otherwise).
+    const days = dailyPlan.split("\n").map((d) => d.trim()).filter((d) => d.length >= 2).slice(0, 60).map((d) => d.slice(0, 200));
+    const { data: existing } = await supabase.from("roadmap_topic_steps").select("day, title").eq("topic_id", res.data.id).order("day");
+    const same = (existing ?? []).length === days.length && (existing ?? []).every((e, i) => e.title === days[i]);
+    if (!same) {
+      const del = await supabase.from("roadmap_topic_steps").delete().eq("topic_id", res.data.id);
+      if (del.error) return dbFail(del.error, "Could not update the daily plan.");
+      if (days.length) {
+        const ins = await supabase.from("roadmap_topic_steps").insert(days.map((title, i) => ({ topic_id: res.data.id, day: i + 1, title })));
+        if (ins.error) return dbFail(ins.error, "Could not save the daily plan.");
+      }
+    }
+  }
   refreshContent();
   revalidateApp(`/admin/roadmaps/${pathId}`);
   return { ok: true, message: "Topic saved" };

@@ -15,7 +15,7 @@ import { slugify } from "@/lib/slug";
 import type { CareerPath, RoadmapTopic } from "@/lib/types";
 import { deleteTemplatePath, deleteTopic, saveTemplatePath, saveTopic } from "../../actions";
 
-export function PathEditor({ path, topics }: { path: CareerPath | null; topics: RoadmapTopic[] }) {
+export function PathEditor({ path, topics, plans = {} }: { path: CareerPath | null; topics: RoadmapTopic[]; plans?: Record<string, string[]> }) {
   const router = useRouter();
   const [pending, start] = useTransition();
   const [errors, setErrors] = useState<Record<string, string[] | undefined>>({});
@@ -85,7 +85,7 @@ export function PathEditor({ path, topics }: { path: CareerPath | null; topics: 
                     <ul className="divide-y rounded-xl border">
                       {list.map((t) => (
                         <li key={t.id} className="flex items-start gap-3 p-3">
-                          <div className="min-w-0 flex-1"><p className="text-sm font-medium">{t.title}</p><p className="text-xs text-muted-foreground">{t.description} · {Number(t.estimated_hours)} h</p></div>
+                          <div className="min-w-0 flex-1"><p className="text-sm font-medium">{t.title}</p><p className="text-xs text-muted-foreground">{t.description} · {Number(t.estimated_hours)} h · {(plans[t.id] ?? []).length}-day plan</p></div>
                           <Button variant="ghost" size="icon-sm" aria-label={`Edit ${t.title}`} onClick={() => setTopic(t)}><Pencil /></Button>
                           <ConfirmButton title="Delete this topic?" description="Users' progress on this topic will be removed."
                             onConfirm={async () => { const r = await deleteTopic(path.id, t.id); if (r.ok) toast.success("Topic deleted"); else toast.error(r.error); }}
@@ -103,7 +103,7 @@ export function PathEditor({ path, topics }: { path: CareerPath | null; topics: 
               <form key={topic?.id ?? "new"} className="space-y-4" noValidate onSubmit={(e) => {
                 e.preventDefault(); const f = new FormData(e.currentTarget);
                 startTopic(async () => {
-                  const r = await saveTopic(path.id, topic?.id ?? null, { phase: Number(f.get("phase")), title: String(f.get("title")), description: String(f.get("description")), estimatedHours: Number(f.get("hours")) });
+                  const r = await saveTopic(path.id, topic?.id ?? null, { phase: Number(f.get("phase")), title: String(f.get("title")), description: String(f.get("description")), estimatedHours: Number(f.get("hours")) }, String(f.get("plan") ?? ""));
                   if (r.ok) { toast.success("Topic saved"); setTopic(undefined); } else toast.error(r.error);
                 });
               }}>
@@ -111,6 +111,9 @@ export function PathEditor({ path, topics }: { path: CareerPath | null; topics: 
                 <Field label="Title" htmlFor="tp-title"><Input id="tp-title" name="title" defaultValue={topic?.title} maxLength={160} /></Field>
                 <Field label="Description" htmlFor="tp-desc"><Textarea id="tp-desc" name="description" defaultValue={topic?.description} rows={3} maxLength={1000} /></Field>
                 <Field label="Estimated hours" htmlFor="tp-hours"><Input id="tp-hours" name="hours" type="number" min={0} max={500} step={0.5} defaultValue={topic?.estimated_hours ?? 4} /></Field>
+                <Field label="Day-by-day plan (one day per line)" htmlFor="tp-plan" hint="Line 1 = Day 1. Changing the plan resets users' ticks for this topic.">
+                  <Textarea id="tp-plan" name="plan" rows={5} defaultValue={(topic ? plans[topic.id] ?? [] : []).join("\n")} />
+                </Field>
                 <div className="flex justify-end"><Button type="submit" loading={topicPending}>Save topic</Button></div>
               </form>
             </DialogContent>

@@ -13,6 +13,7 @@ export default async function AdminPathPage({ params }: { params: Promise<{ id: 
   const { id } = await params;
   let path: CareerPath | null = null;
   let topics: RoadmapTopic[] = [];
+  let plans: Record<string, string[]> = {};
   if (id !== "new") {
     if (!z.string().uuid().safeParse(id).success) notFound();
     const supabase = await createClient();
@@ -23,11 +24,14 @@ export default async function AdminPathPage({ params }: { params: Promise<{ id: 
     if (!p) notFound();
     path = p as CareerPath;
     topics = (t ?? []) as RoadmapTopic[];
+    const { data: st } = await supabase.from("roadmap_topic_steps").select("topic_id, day, title").in("topic_id", topics.map((x) => x.id)).order("day");
+    plans = {};
+    for (const row of st ?? []) (plans[row.topic_id as string] ??= []).push(row.title as string);
   }
   return (
     <>
       <Link href="/admin/roadmaps" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" aria-hidden /> All career paths</Link>
-      <PathEditor path={path} topics={topics} />
+      <PathEditor path={path} topics={topics} plans={plans} />
     </>
   );
 }

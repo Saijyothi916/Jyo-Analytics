@@ -88,8 +88,17 @@ export async function completeOnboarding(input: OnboardingInput) {
       .order("sort_order")
       .limit(2);
     const perTask = Math.max(15, Math.min(90, Math.round((v.dailyHours * 60) / 3 / 5) * 5));
-    const starter = [
-      ...(topics ?? []).map((t) => ({ title: t.title, category: "learning", topic_id: t.id, skill: "" })),
+    // Start with Day 1 of each first topic (falls back to the whole topic if it has no daily plan).
+    const { data: firstDays } = topics?.length
+      ? await supabase.from("roadmap_topic_steps").select("id, topic_id, title").in("topic_id", topics.map((t) => t.id)).eq("day", 1)
+      : { data: [] as { id: string; topic_id: string; title: string }[] };
+    const starter: { title: string; category: string; topic_id: string | null; step_id?: string | null; skill: string }[] = [
+      ...(topics ?? []).map((t) => {
+        const d = (firstDays ?? []).find((x) => x.topic_id === t.id);
+        return d
+          ? { title: `${t.title} · Day 1: ${d.title}`.slice(0, 200), category: "learning", topic_id: t.id, step_id: d.id, skill: "" }
+          : { title: t.title, category: "learning", topic_id: t.id, skill: "" };
+      }),
       v.careerPathId === "custom"
         ? { title: "Add the first topics to your custom roadmap", category: "other", topic_id: null, skill: "" }
         : { title: "Write down why this comeback matters to you", category: "other", topic_id: null, skill: "Reflection" },
@@ -100,6 +109,7 @@ export async function completeOnboarding(input: OnboardingInput) {
         title: t.title,
         category: t.category,
         topic_id: t.topic_id,
+        step_id: t.step_id ?? null,
         skill: t.skill,
         priority: i === 0 ? "high" : "medium",
         planned_minutes: t.category === "other" ? 15 : perTask,

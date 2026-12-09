@@ -4,7 +4,7 @@ import { shiftDays } from "@/lib/dates";
 import type { Task } from "@/lib/types";
 
 export const TASK_COLUMNS =
-  "id, user_id, title, notes, category, priority, task_date, planned_minutes, actual_minutes, completed, completed_at, skill, resource_url, topic_id, created_at";
+  "id, user_id, title, notes, category, priority, task_date, planned_minutes, actual_minutes, completed, completed_at, skill, resource_url, topic_id, step_id, created_at";
 
 export async function getTasksInRange(userId: string, start: string, end: string): Promise<Task[]> {
   const supabase = await createClient();

@@ -178,6 +178,27 @@ describe("career paths and roadmaps", () => {
   });
 });
 
+describe("day-by-day steps", () => {
+  it("are readable by everyone for templates", async () => {
+    const { count } = await anon.from("roadmap_topic_steps").select("id", { count: "exact", head: true });
+    expect(count).toBeGreaterThanOrEqual(967);
+  });
+  it("progress is private and can only be written for oneself", async () => {
+    const { data: step } = await anon.from("roadmap_topic_steps").select("id").limit(1).single();
+    expect((await A.client.from("user_step_progress").insert({ user_id: A.id, step_id: step!.id })).error).toBeNull();
+    expect((await B.client.from("user_step_progress").select("*").eq("user_id", A.id)).data).toEqual([]);
+    expect((await B.client.from("user_step_progress").insert({ user_id: A.id, step_id: step!.id })).error?.code).toBe("42501");
+    expect((await B.client.from("user_step_progress").delete().eq("user_id", A.id).select()).data).toEqual([]);
+  });
+  it("users cannot edit template steps, but can add steps to their own custom path", async () => {
+    const { data: t } = await anon.from("roadmap_topics").select("id").eq("career_path_id", templateId).limit(1).single();
+    expect((await A.client.from("roadmap_topic_steps").insert({ topic_id: t!.id, day: 50, title: "Spam" })).error).not.toBeNull();
+    const { data: own } = await A.client.from("roadmap_topics").select("id").eq("career_path_id", aPathId).limit(1).single();
+    expect((await A.client.from("roadmap_topic_steps").insert({ topic_id: own!.id, day: 1, title: "Read the testing basics guide" })).error).toBeNull();
+    expect((await B.client.from("roadmap_topic_steps").select("id").eq("topic_id", own!.id)).data).toEqual([]);
+  });
+});
+
 describe("shared content is admin-write only", () => {
   it("normal users cannot write quotes, AI tools, prompts or resources", async () => {
     expect((await A.client.from("quotes").insert({ text: "A user-written quote here", category: "confidence" })).error).not.toBeNull();

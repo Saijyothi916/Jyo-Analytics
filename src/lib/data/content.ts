@@ -26,10 +26,12 @@ export async function getActiveRoadmap(userId: string) {
     .eq("is_active", true)
     .maybeSingle();
   if (!ur) return null;
-  const [{ data: path }, { data: topics }, { data: progress }] = await Promise.all([
+  const [{ data: path }, { data: topics }, { data: progress }, { data: steps }, { data: doneSteps }] = await Promise.all([
     supabase.from("career_paths").select("*").eq("id", ur.career_path_id).maybeSingle(),
     supabase.from("roadmap_topics").select("id, phase, title, sort_order").eq("career_path_id", ur.career_path_id).order("phase").order("sort_order"),
     supabase.from("user_topic_progress").select("topic_id, status").eq("user_id", userId),
+    supabase.from("roadmap_topic_steps").select("id, topic_id, roadmap_topics!inner(career_path_id)").eq("roadmap_topics.career_path_id", ur.career_path_id),
+    supabase.from("user_step_progress").select("step_id").eq("user_id", userId),
   ]);
   if (!path) return null;
   const status = new Map((progress ?? []).map((p) => [p.topic_id as string, p.status as string]));
@@ -44,7 +46,19 @@ export async function getActiveRoadmap(userId: string) {
     total: list.length,
     completed,
     inProgress,
-    percent: list.length ? Math.round((completed / list.length) * 100) : 0,
+    percent: (() => {
+      // Day-based progress (topics without a daily plan count as one unit each).
+      const done = new Set((doneSteps ?? []).map((d) => d.step_id as string));
+      const byTopic = new Map<string, string[]>();
+      for (const st of steps ?? []) byTopic.set(st.topic_id as string, [...(byTopic.get(st.topic_id as string) ?? []), st.id as string]);
+      let d = 0, t = 0;
+      for (const topic of list) {
+        const ids = byTopic.get(topic.id);
+        if (ids?.length) { d += ids.filter((i) => done.has(i)).length; t += ids.length; }
+        else { d += status.get(topic.id) === "completed" ? 1 : 0; t += 1; }
+      }
+      return t ? Math.round((d / t) * 100) : 0;
+    })(),
     currentPhase: nextTopic?.phase ?? (list.length ? 7 : 1),
     nextTopic: nextTopic ? { id: nextTopic.id as string, title: nextTopic.title as string, phase: nextTopic.phase as number } : null,
   };

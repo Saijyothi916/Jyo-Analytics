@@ -5,6 +5,7 @@ import { getToday, requireUser } from "@/lib/auth";
 import { dbFail, fail, revalidateApp } from "@/lib/action-utils";
 import { fieldErrors, firstError, taskSchema } from "@/lib/validation";
 import { isIsoDate } from "@/lib/dates";
+import { setStepDone } from "@/lib/data/steps";
 import type { ActionResult } from "@/lib/types";
 import { z } from "zod";
 
@@ -79,12 +80,15 @@ export async function toggleTask(taskId: string, completed: boolean): Promise<Ac
     .update({ completed, completed_at: completed ? new Date().toISOString() : null })
     .eq("id", taskId)
     .eq("user_id", user.id)
-    .select("topic_id")
+    .select("topic_id, step_id")
     .maybeSingle();
   if (error) return dbFail(error, "Could not update the task.");
   if (!data) return fail("Task not found");
-  // Completing a roadmap task moves that topic to "in progress" if it had not started.
-  if (completed && data.topic_id) {
+  if (data.step_id) {
+    // A day from a roadmap plan: tick/untick that day; the topic status follows.
+    await setStepDone(supabase, user.id, data.step_id, completed);
+  } else if (completed && data.topic_id) {
+    // Completing a roadmap task moves that topic to "in progress" if it had not started.
     await supabase
       .from("user_topic_progress")
       .upsert({ user_id: user.id, topic_id: data.topic_id, status: "in_progress" }, { onConflict: "user_id,topic_id", ignoreDuplicates: true });

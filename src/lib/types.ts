@@ -59,6 +59,13 @@ export interface RoadmapTopic {
   sort_order: number;
 }
 
+export interface RoadmapTopicStep {
+  id: string;
+  topic_id: string;
+  day: number;
+  title: string;
+}
+
 export interface Task {
   id: string;
   user_id: string;
@@ -74,6 +81,7 @@ export interface Task {
   skill: string;
   resource_url: string;
   topic_id: string | null;
+  step_id?: string | null;
   created_at: string;
 }
 

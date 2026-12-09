@@ -299,9 +299,6 @@ export default function HomePage() {
               <blockquote className="relative mx-auto mt-4 max-w-3xl font-display text-2xl font-semibold leading-snug sm:text-4xl">
                 Your career break is a chapter, not your entire story.
               </blockquote>
-              <figcaption className="relative mt-6 text-sm uppercase tracking-[0.16em] opacity-95">
-                One of 200 original quotes in the Jyo Analytics motivation library
-              </figcaption>
             </figure>
           </div>
         </section>

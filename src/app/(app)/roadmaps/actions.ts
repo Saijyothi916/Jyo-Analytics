@@ -8,6 +8,7 @@ import { dbFail, fail, revalidateApp } from "@/lib/action-utils";
 import { customPathSchema, fieldErrors, firstError, topicSchema, topicStatusEnum } from "@/lib/validation";
 import { isIsoDate } from "@/lib/dates";
 import { uniqueSlug } from "@/lib/slug";
+import { setStepDone } from "@/lib/data/steps";
 import type { ActionResult, TopicStatus } from "@/lib/types";
 
 const uuid = z.string().uuid();
@@ -17,12 +18,32 @@ export async function setTopicStatus(topicId: string, status: TopicStatus): Prom
   const user = await requireUser();
   if (!uuid.safeParse(topicId).success || !topicStatusEnum.safeParse(status).success) return fail("Invalid topic");
   const supabase = await createClient();
+  // Keep the day-by-day plan consistent with a manually chosen status.
+  const { data: steps } = await supabase.from("roadmap_topic_steps").select("id").eq("topic_id", topicId);
+  const ids = (steps ?? []).map((x) => x.id as string);
+  if (ids.length && status === "completed") {
+    await supabase.from("user_step_progress").upsert(ids.map((step_id) => ({ user_id: user.id, step_id })), { onConflict: "user_id,step_id", ignoreDuplicates: true });
+    await supabase.from("tasks").update({ completed: true, completed_at: new Date().toISOString() }).eq("user_id", user.id).in("step_id", ids).eq("completed", false);
+  } else if (ids.length && status === "not_started") {
+    await supabase.from("user_step_progress").delete().eq("user_id", user.id).in("step_id", ids);
+  }
   const { error } = await supabase
     .from("user_topic_progress")
     .upsert({ user_id: user.id, topic_id: topicId, status }, { onConflict: "user_id,topic_id" });
   if (error) return dbFail(error, "Could not update the topic.");
   refresh();
   return { ok: true };
+}
+
+/** Ticks or unticks one day of a topic's plan; the topic status updates automatically. */
+export async function toggleTopicStep(stepId: string, done: boolean): Promise<ActionResult<{ status: TopicStatus; done: number; total: number }>> {
+  const user = await requireUser();
+  if (!uuid.safeParse(stepId).success) return fail("Invalid day");
+  const supabase = await createClient();
+  const result = await setStepDone(supabase, user.id, stepId, Boolean(done));
+  if (!result) return fail("Could not update this day.");
+  refresh();
+  return { ok: true, data: result };
 }
 
 export async function addTopicToTracker(topicId: string, date?: string): Promise<ActionResult> {
@@ -32,22 +53,39 @@ export async function addTopicToTracker(topicId: string, date?: string): Promise
   const { data: topic } = await supabase.from("roadmap_topics").select("id, title, estimated_hours").eq("id", topicId).maybeSingle();
   if (!topic) return fail("Topic not found");
   const taskDate = date && isIsoDate(date) ? date : await getToday();
-  const planned = Math.max(15, Math.min(120, Math.round((Number(topic.estimated_hours) * 60) / 4 / 5) * 5));
+
+  // Day-by-day plan: add the next day that is not done yet.
+  const { data: steps } = await supabase.from("roadmap_topic_steps").select("id, day, title").eq("topic_id", topicId).order("day");
+  let title = topic.title as string;
+  let stepId: string | null = null;
+  let planned = Math.max(15, Math.min(120, Math.round((Number(topic.estimated_hours) * 60) / 4 / 5) * 5));
+  if (steps?.length) {
+    const { data: done } = await supabase.from("user_step_progress").select("step_id").eq("user_id", user.id).in("step_id", steps.map((x) => x.id));
+    const doneIds = new Set((done ?? []).map((d) => d.step_id as string));
+    const next = steps.find((x) => !doneIds.has(x.id as string));
+    if (!next) return { ok: true, message: "Every day of this topic is already done. Well done!" };
+    const { count: already } = await supabase.from("tasks").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("step_id", next.id).eq("completed", false);
+    if (already) return { ok: true, message: `Day ${next.day} is already in your tracker.` };
+    title = `${topic.title} · Day ${next.day}: ${next.title}`.slice(0, 200);
+    stepId = next.id as string;
+    planned = Math.max(15, Math.min(120, Math.round((Number(topic.estimated_hours) * 60) / steps.length / 5) * 5));
+  }
   const { error } = await supabase.from("tasks").insert({
     user_id: user.id,
-    title: topic.title,
+    title,
     category: "learning",
     priority: "medium",
     task_date: taskDate,
     planned_minutes: planned,
     topic_id: topic.id,
+    step_id: stepId,
   });
   if (error) return dbFail(error, "Could not add the topic to your tracker.");
   await supabase
     .from("user_topic_progress")
     .upsert({ user_id: user.id, topic_id: topicId, status: "in_progress" }, { onConflict: "user_id,topic_id", ignoreDuplicates: true });
   refresh();
-  return { ok: true, message: "Added to your tracker" };
+  return { ok: true, message: stepId ? "Today's lesson added to your tracker" : "Added to your tracker" };
 }
 
 export async function startRoadmap(pathId: string, targetDays: number): Promise<ActionResult> {

@@ -77,3 +77,26 @@ describe("AI hub content follows the verification policy", () => {
     AI_PROMPTS.forEach((p) => { if (p.toolSlug) expect(AI_TOOLS.map((t) => t.slug)).toContain(p.toolSlug); });
   });
 });
+
+describe("day-by-day topic plans", async () => {
+  const { TOPIC_DAYS, readinessDays } = await import("@/content/topic-days");
+  it("cover every topic in phases 1–6 of every career, in order", () => {
+    for (const p of CAREER_PATHS) expect(TOPIC_DAYS[p.slug], p.slug).toHaveLength(p.phases.slice(0, 6).flat().length);
+  });
+  it("give each topic 1–6 non-empty daily lessons that fit the database", () => {
+    for (const p of CAREER_PATHS)
+      for (const plan of [...TOPIC_DAYS[p.slug]!, ...readinessDays(p.name)]) {
+        expect(plan.length).toBeGreaterThanOrEqual(1);
+        expect(plan.length).toBeLessThanOrEqual(6);
+        for (const day of plan) { expect(day.trim().length).toBeGreaterThan(2); expect(day.length).toBeLessThanOrEqual(200); }
+      }
+  });
+  it("starts Spreadsheet fundamentals with practical daily steps", () => {
+    expect(TOPIC_DAYS["data-analyst"]![0]).toEqual([
+      "Cell references, basic formulas and filling down",
+      "SUM, AVERAGE, COUNT, MIN and MAX on a sales sheet",
+      "Sorting, filtering and data validation",
+      "IF and simple conditional formatting",
+    ]);
+  });
+});

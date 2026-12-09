@@ -31,18 +31,36 @@ export default async function RoadmapDetailPage({ params }: { params: Promise<{ 
   const path = pathRow as CareerPath;
   const editable = !path.is_template && path.owner_id === user.id;
 
-  const [{ data: topicRows }, { data: progress }, { data: ur }, { data: resRows }, today] = await Promise.all([
+  const [{ data: topicRows }, { data: progress }, { data: ur }, { data: resRows }, today, { data: stepRows }, { data: doneRows }] = await Promise.all([
     supabase.from("roadmap_topics").select("*").eq("career_path_id", path.id).order("phase").order("sort_order").order("created_at"),
     supabase.from("user_topic_progress").select("topic_id, status").eq("user_id", user.id),
     supabase.from("user_roadmaps").select("*").eq("user_id", user.id).eq("career_path_id", path.id).maybeSingle(),
     supabase.from("learning_resources").select("*").eq("career_path_id", path.id).eq("published", true).order("title"),
     getToday(),
+    supabase.from("roadmap_topic_steps").select("id, topic_id, day, title, roadmap_topics!inner(career_path_id)").eq("roadmap_topics.career_path_id", path.id).order("day"),
+    supabase.from("user_step_progress").select("step_id").eq("user_id", user.id),
   ]);
   const topics = (topicRows ?? []) as RoadmapTopic[];
   const resources = (resRows ?? []) as LearningResource[];
   const status = new Map((progress ?? []).map((p) => [p.topic_id as string, p.status as TopicStatus]));
   const completed = topics.filter((t) => status.get(t.id) === "completed").length;
-  const pct = topics.length ? Math.round((completed / topics.length) * 100) : 0;
+  const steps = (stepRows ?? []) as { id: string; topic_id: string; day: number; title: string }[];
+  const doneSteps = new Set((doneRows ?? []).map((r) => r.step_id as string));
+  const stepsByTopic = new Map<string, typeof steps>();
+  for (const st of steps) stepsByTopic.set(st.topic_id, [...(stepsByTopic.get(st.topic_id) ?? []), st]);
+  // Progress counts days for topics with a daily plan, and whole topics otherwise.
+  const units = (list: RoadmapTopic[]) =>
+    list.reduce(
+      (acc, t) => {
+        const st = stepsByTopic.get(t.id);
+        if (st?.length) return { done: acc.done + st.filter((x) => doneSteps.has(x.id)).length, total: acc.total + st.length };
+        return { done: acc.done + (status.get(t.id) === "completed" ? 1 : 0), total: acc.total + 1 };
+      },
+      { done: 0, total: 0 },
+    );
+  const overall = units(topics);
+  const pct = overall.total ? Math.round((overall.done / overall.total) * 100) : 0;
+  const currentTopicId = topics.find((t) => status.get(t.id) !== "completed")?.id;
   const active = Boolean(ur?.is_active);
 
   let pace: string | null = null;
@@ -98,6 +116,7 @@ export default async function RoadmapDetailPage({ params }: { params: Promise<{ 
               <div className="text-sm">
                 <p className="font-semibold">{completed} of {topics.length} topics completed</p>
                 <p className="mt-1 text-muted-foreground">{topics.filter((t) => status.get(t.id) === "in_progress").length} in progress</p>
+                {steps.length > 0 && <p className="mt-1 text-muted-foreground">{overall.done} of {overall.total} days done</p>}
               </div>
             </div>
             <TargetPicker pathId={path.id} active={active} targetDays={ur?.target_days ?? null} />
@@ -111,6 +130,7 @@ export default async function RoadmapDetailPage({ params }: { params: Promise<{ 
           const list = topics.filter((t) => t.phase === ph.n);
           if (!list.length && !editable) return null;
           const phDone = list.filter((t) => status.get(t.id) === "completed").length;
+          const phUnits = units(list);
           return (
             <section key={ph.n} aria-labelledby={`phase-${ph.n}`}>
               <div className="mb-3 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
@@ -121,14 +141,24 @@ export default async function RoadmapDetailPage({ params }: { params: Promise<{ 
                 </div>
                 {list.length > 0 && (
                   <div className="w-full sm:w-48">
-                    <div className="mb-1 flex justify-between text-xs text-muted-foreground"><span>{phDone}/{list.length}</span><span>{Math.round((phDone / list.length) * 100)}%</span></div>
-                    <Progress value={(phDone / list.length) * 100} label={`Phase ${ph.n} progress`} tone="success" />
+                    <div className="mb-1 flex justify-between text-xs text-muted-foreground"><span>{phDone}/{list.length} topics</span><span>{Math.round((phUnits.done / phUnits.total) * 100)}%</span></div>
+                    <Progress value={(phUnits.done / phUnits.total) * 100} label={`Phase ${ph.n} progress`} tone="success" />
                   </div>
                 )}
               </div>
               {list.length > 0 ? (
                 <ul className="space-y-2.5">
-                  {list.map((t) => <TopicRow key={t.id} topic={t} status={status.get(t.id) ?? "not_started"} editable={editable} />)}
+                  {list.map((t) => (
+                    <TopicRow
+                      key={t.id}
+                      topic={t}
+                      status={status.get(t.id) ?? "not_started"}
+                      editable={editable}
+                      steps={stepsByTopic.get(t.id) ?? []}
+                      doneStepIds={(stepsByTopic.get(t.id) ?? []).filter((x) => doneSteps.has(x.id)).map((x) => x.id)}
+                      defaultOpen={t.id === currentTopicId}
+                    />
+                  ))}
                 </ul>
               ) : (
                 <p className="rounded-2xl border border-dashed p-4 text-sm text-muted-foreground">No topics in this phase yet.</p>

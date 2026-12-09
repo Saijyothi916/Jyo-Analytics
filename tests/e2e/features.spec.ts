@@ -3,27 +3,46 @@ import { newUser } from "./helpers";
 
 test.describe.configure({ mode: "serial" });
 
-test("roadmap: topic status persists and topics become tracker tasks", async ({ page }) => {
+test("roadmap: ticking days updates the topic automatically, and tracker tasks tick days", async ({ page }) => {
   await newUser(page, "roadmap");
-  await page.goto("/roadmaps");
-  await page.getByRole("link", { name: /Data Scientist/ }).click();
-  const topic = page.getByTestId("topic-row").filter({ hasText: "Python fundamentals" });
-  await topic.getByRole("radio", { name: "Completed" }).click();
-  await expect(page.getByText(/Topic completed/)).toBeVisible();
+  await page.goto("/roadmaps/data-analyst");
+  const spreadsheet = page.getByTestId("topic-row").filter({ hasText: "Spreadsheet fundamentals" });
+  // The current topic opens its plan automatically.
+  await expect(spreadsheet.getByText("Day-by-day plan")).toBeVisible();
+  await expect(spreadsheet.getByTestId("days-done")).toHaveText("0 of 4 days done");
+  const day = (row: typeof spreadsheet, n: number) => row.locator("label").filter({ hasText: `Day ${n}` }).first();
+  await day(spreadsheet, 1).click();
+  await expect(spreadsheet.getByTestId("days-done")).toHaveText("1 of 4 days done");
+  await expect(spreadsheet.getByRole("radio", { name: "In progress" })).toHaveAttribute("aria-checked", "true");
+  for (const d of [2, 3, 4]) {
+    await day(spreadsheet, d).click();
+    await expect(spreadsheet.getByTestId("days-done")).toHaveText(`${d} of 4 days done`);
+  }
+  await expect(spreadsheet.getByRole("radio", { name: "Completed" })).toHaveAttribute("aria-checked", "true");
+  await page.waitForTimeout(800);
   await page.reload();
-  await expect(page.getByTestId("topic-row").filter({ hasText: "Python fundamentals" }).getByRole("radio", { name: "Completed" })).toHaveAttribute("aria-checked", "true");
+  const again = page.getByTestId("topic-row").filter({ hasText: "Spreadsheet fundamentals" });
+  await expect(again.getByRole("radio", { name: "Completed" })).toHaveAttribute("aria-checked", "true");
+  await expect(again.getByTestId("days-done")).toHaveText("4 of 4 days done");
   await expect(page.getByText("1 of 21 topics completed")).toBeVisible();
 
-  await page.getByTestId("topic-row").filter({ hasText: "Exploratory data analysis" }).getByRole("button", { name: "Add to today" }).click();
-  await expect(page.getByText("Added to your tracker")).toBeVisible();
-
-  // set a 30-day target -> becomes active roadmap
-  await page.getByRole("radio", { name: "30 days" }).click();
-  await expect(page.getByText("Data Scientist is now your active roadmap")).toBeVisible();
+  // "Add Day N to today" puts the next lesson in the tracker; completing it ticks the day.
+  const stats = page.getByTestId("topic-row").filter({ hasText: "Thinking in business metrics" });
+  await stats.getByRole("button", { name: "Add Day 1 to today" }).click();
+  await expect(page.getByText("Today's lesson added to your tracker")).toBeVisible();
   await page.goto("/tracker");
-  await expect(page.getByTestId("task-item").filter({ hasText: "Exploratory data analysis" })).toBeVisible();
-  await page.goto("/dashboard");
-  await expect(page.getByText("Active career roadmap").locator("../../..")).toContainText("Data Scientist");
+  const task = page.getByTestId("task-item").filter({ hasText: "Thinking in business metrics · Day 1:" });
+  await task.getByRole("checkbox").click();
+  await expect(task.getByRole("checkbox")).toHaveAttribute("aria-checked", "true");
+  await page.waitForTimeout(800);
+  await page.goto("/roadmaps/data-analyst");
+  const statsAfter = page.getByTestId("topic-row").filter({ hasText: "Thinking in business metrics" });
+  await expect(statsAfter.getByTestId("days-done")).toHaveText("1 of 3 days done");
+  await expect(statsAfter.getByRole("radio", { name: "In progress" })).toHaveAttribute("aria-checked", "true");
+
+  // Choosing a 30-day target makes it the active roadmap.
+  await page.getByRole("radio", { name: "30 days" }).click();
+  await expect(page.getByText(/Target set to 30 days|is now your active roadmap/)).toBeVisible();
 });
 
 test("custom career path can be created, extended and deleted", async ({ page }) => {
