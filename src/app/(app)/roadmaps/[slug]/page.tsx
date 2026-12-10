@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, BookOpen, ExternalLink, FolderKanban, Hammer, Layers } from "lucide-react";
+import { ArrowLeft, BookOpen, ExternalLink, FolderKanban, Hammer, Layers, PlayCircle } from "lucide-react";
 import { getToday, requireProfile } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 import { PHASES } from "@/content/career-paths";
@@ -42,6 +42,8 @@ export default async function RoadmapDetailPage({ params }: { params: Promise<{ 
   ]);
   const topics = (topicRows ?? []) as RoadmapTopic[];
   const resources = (resRows ?? []) as LearningResource[];
+  const videos = resources.filter((r) => r.resource_type === "video");
+  const otherResources = resources.filter((r) => r.resource_type !== "video");
   const status = new Map((progress ?? []).map((p) => [p.topic_id as string, p.status as TopicStatus]));
   const completed = topics.filter((t) => status.get(t.id) === "completed").length;
   const steps = (stepRows ?? []) as { id: string; topic_id: string; day: number; title: string }[];
@@ -157,6 +159,7 @@ export default async function RoadmapDetailPage({ params }: { params: Promise<{ 
                       steps={stepsByTopic.get(t.id) ?? []}
                       doneStepIds={(stepsByTopic.get(t.id) ?? []).filter((x) => doneSteps.has(x.id)).map((x) => x.id)}
                       defaultOpen={t.id === currentTopicId}
+                      videoContext={path.name}
                     />
                   ))}
                 </ul>
@@ -178,11 +181,32 @@ export default async function RoadmapDetailPage({ params }: { params: Promise<{ 
         </Card>
       )}
 
-      {resources.length > 0 && (
+      {videos.length > 0 && (
+        <section className="mt-10" aria-labelledby="videos-title">
+          <h2 id="videos-title" className="mb-1 flex items-center gap-2 text-lg font-semibold"><PlayCircle className="size-5 text-primary" aria-hidden /> Watch on YouTube</h2>
+          <p className="mb-3 text-sm text-muted-foreground">Free channels to learn {path.name} skills. Each topic above also has a “Find videos” link for that exact skill.</p>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-testid="youtube-channels">
+            {videos.map((r) => (
+              <li key={r.id}>
+                <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex h-full items-start justify-between gap-3 rounded-2xl border bg-surface p-4 transition-colors hover:border-lavender-strong">
+                  <div>
+                    <p className="font-medium">{r.title.replace(/ \(YouTube\)$/, "")}</p>
+                    <p className="mt-1 text-sm text-muted-foreground">{r.description}</p>
+                  </div>
+                  <ExternalLink className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+                  <span className="sr-only">(opens YouTube in a new tab)</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {otherResources.length > 0 && (
         <section className="mt-10" aria-labelledby="resources-title">
           <h2 id="resources-title" className="mb-3 flex items-center gap-2 text-lg font-semibold"><BookOpen className="size-5 text-primary" aria-hidden /> Learning resources</h2>
           <ul className="grid gap-3 sm:grid-cols-2">
-            {resources.map((r) => (
+            {otherResources.map((r) => (
               <li key={r.id}>
                 <a href={r.url} target="_blank" rel="noopener noreferrer" className="flex h-full items-start justify-between gap-3 rounded-2xl border bg-surface p-4 transition-colors hover:border-lavender-strong">
                   <div>

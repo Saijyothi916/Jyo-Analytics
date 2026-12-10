@@ -169,6 +169,34 @@ test("AI hub: search, filters and prompt library", async ({ page, context }) => 
   expect(await page.evaluate(() => navigator.clipboard.readText())).toContain("JUnit 5");
 });
 
+test("AI hub: interview, resume and LinkedIn guidance with role prompts", async ({ page }) => {
+  await newUser(page, "career");
+  await page.goto("/ai-hub");
+  await page.getByRole("tab", { name: /Interview, resume/ }).click();
+  for (const id of ["interview", "linkedin", "resume"]) await expect(page.getByTestId(`guide-${id}`)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "How your LinkedIn profile should look" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "How your resume should be" })).toBeVisible();
+  const interview = page.getByTestId("guide-interview");
+  // The user's profession (Data Analyst) gets its own interview practice prompt.
+  await expect(interview.getByTestId("ai-prompt").filter({ hasText: "Data analyst interview practice" })).toBeVisible();
+  await expect(interview.getByTestId("ai-prompt").filter({ hasText: "Java developer interview practice" })).toHaveCount(0);
+  await expect(page.getByTestId("guide-resume").getByTestId("ai-prompt").filter({ hasText: "ATS check" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Linda Raynier/ })).toHaveAttribute("href", "https://www.youtube.com/@LindaRaynier");
+});
+
+test("roadmap: YouTube channels and a video search link for each topic", async ({ page }) => {
+  await newUser(page, "videos");
+  await page.goto("/roadmaps/data-analyst");
+  const channels = page.getByTestId("youtube-channels").getByRole("link");
+  await expect(channels.first()).toBeVisible();
+  expect(await channels.count()).toBeGreaterThanOrEqual(5);
+  await expect(page.getByTestId("youtube-channels").getByRole("link", { name: /Alex The Analyst/ })).toHaveAttribute("href", "https://www.youtube.com/@AlexTheAnalyst");
+  const topic = page.getByTestId("topic-row").filter({ hasText: "Spreadsheet fundamentals" });
+  const href = await topic.getByTestId("topic-videos").getAttribute("href");
+  expect(href).toBe("https://www.youtube.com/results?search_query=Spreadsheet%20fundamentals%20Data%20Analyst%20tutorial");
+  await expect(topic.getByTestId("topic-videos")).toHaveAttribute("target", "_blank");
+});
+
 test("settings: profile changes persist", async ({ page }) => {
   await newUser(page, "settings");
   await page.goto("/settings");

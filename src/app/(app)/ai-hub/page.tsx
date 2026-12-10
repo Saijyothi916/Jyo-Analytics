@@ -18,7 +18,7 @@ export default async function AiHubPage() {
     <>
       <PageHeader
         title="AI Learning Hub"
-        description="Learn how AI tools can support your profession, with copy-ready prompts. Pricing is shown only when verified against the provider's official page."
+        description="Learn how AI tools can support your profession, with copy-ready prompts, interview practice and resume and LinkedIn guidance. Pricing is shown only when verified against the provider's official page."
       />
       <AiHub tools={(tools ?? []) as AiTool[]} prompts={(prompts ?? []) as AiPrompt[]} defaultRole={profile.career_domain ?? ""} />
     </>

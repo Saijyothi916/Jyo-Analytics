@@ -1,7 +1,7 @@
 "use client";
 
 import { useOptimistic, useState, useTransition } from "react";
-import { Check, ChevronDown, Trash2 } from "lucide-react";
+import { Check, ChevronDown, PlayCircle, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { ConfirmButton } from "@/components/ui/confirm";
@@ -11,6 +11,7 @@ import { TOPIC_STATUS_LABELS } from "@/lib/constants";
 import type { TopicStatus } from "@/lib/types";
 import { deleteCustomTopic, setTopicStatus, toggleTopicStep } from "@/app/(app)/roadmaps/actions";
 import { AddTopicButton } from "./add-topic-button";
+import { youtubeSearchUrl } from "@/content/youtube";
 
 const STATUSES: TopicStatus[] = ["not_started", "in_progress", "completed"];
 type Step = { id: string; day: number; title: string };
@@ -19,7 +20,7 @@ const deriveStatus = (done: number, total: number): TopicStatus =>
   total > 0 && done >= total ? "completed" : done > 0 ? "in_progress" : "not_started";
 
 export function TopicRow({
-  topic, status, editable, steps = [], doneStepIds = [], defaultOpen = false,
+  topic, status, editable, steps = [], doneStepIds = [], defaultOpen = false, videoContext,
 }: {
   topic: { id: string; title: string; description: string; estimated_hours: number };
   status: TopicStatus;
@@ -27,6 +28,7 @@ export function TopicRow({
   steps?: Step[];
   doneStepIds?: string[];
   defaultOpen?: boolean;
+  videoContext?: string;
 }) {
   const [, start] = useTransition();
   const [open, setOpen] = useState(defaultOpen);
@@ -65,6 +67,16 @@ export function TopicRow({
           {topic.description && <p className="mt-1 text-sm text-muted-foreground">{topic.description}</p>}
           <p className="mt-1.5 text-xs text-muted-foreground">
             About {Number(topic.estimated_hours)} hours{steps.length ? ` · ${steps.length}-day plan` : ""}
+            {" · "}
+            <a
+              href={youtubeSearchUrl(topic.title, videoContext)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 font-medium text-primary underline-offset-2 hover:underline"
+              data-testid="topic-videos"
+            >
+              <PlayCircle className="size-3.5" aria-hidden /> Find videos<span className="sr-only"> for {topic.title} on YouTube (opens in a new tab)</span>
+            </a>
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
