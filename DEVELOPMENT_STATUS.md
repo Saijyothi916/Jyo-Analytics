@@ -32,6 +32,9 @@ All modules in the master brief are implemented, connected to the database, cove
 | CI workflow (GitHub Actions), `.env.example`, Vercel config | ✅ |
 | Documentation: README, SETUP, DEPLOYMENT, TESTING_REPORT, DATABASE_SCHEMA | ✅ |
 
+- **YouTube references (2026-12-10):** 57 free YouTube channels, each checked on youtube.com, are linked across the 16 roadmaps (115 links, 5–10 per path) in a "Watch on YouTube" section. Every topic also has a "Find videos" YouTube search link. Admins can edit these under Content → Resources.
+- **Interview, resume & LinkedIn (2026-12-10):** a new AI Learning Hub tab with step-by-step guides and 35 new prompts: interview practice for each of the 16 professions, plus general interview, LinkedIn and resume prompts. Tested with unit and E2E tests, and verified on the live site.
+
 ## Pending
 
 1. Promote the owner's account to admin (SQL in DEPLOYMENT.md § Step 6).
