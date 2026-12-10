@@ -43,7 +43,9 @@ jobs:
       - name: Write local env for the app
         run: |
           eval "$(npx supabase status -o env)"
-          printf 'NEXT_PUBLIC_SUPABASE_URL=%s\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=%s\nNEXT_PUBLIC_SITE_URL=http://localhost:3000\n' "$API_URL" "$PUBLISHABLE_KEY" > .env.local
+          # The server-only key lets sign-up create confirmed accounts (as in production).
+          # It is the throwaway key of this CI-only local Supabase, never a real secret.
+          printf 'NEXT_PUBLIC_SUPABASE_URL=%s\nNEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=%s\nNEXT_PUBLIC_SITE_URL=http://localhost:3000\nSUPABASE_SERVICE_ROLE_KEY=%s\n' "$API_URL" "$PUBLISHABLE_KEY" "${SECRET_KEY:-$SERVICE_ROLE_KEY}" > .env.local
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - name: End-to-end tests
