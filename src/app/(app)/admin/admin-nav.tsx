@@ -19,7 +19,7 @@ export function AdminNav() {
       {ITEMS.map(({ href, label, icon: Icon }) => {
         const active = href === "/admin" ? pathname === "/admin" : pathname.startsWith(href);
         return (
-          <Link key={href} href={href} aria-current={active ? "page" : undefined}
+          <Link prefetch={false} key={href} href={href} aria-current={active ? "page" : undefined}
             className={cn("inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium", active ? "bg-surface text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
             <Icon className="size-4" aria-hidden /> {label}
           </Link>

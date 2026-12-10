@@ -260,3 +260,71 @@ describe("account deletion cascades", () => {
     expect(p.data).toEqual([]);
   });
 });
+
+describe("sign-up throttling", () => {
+  const hash = (n: number) => `${run}`.padStart(16, "0").repeat(4).slice(0, 63) + String(n);
+  it("cannot be used or read by visitors or signed-in users", async () => {
+    for (const c of [anon, A.client]) {
+      const { error } = await c.rpc("register_signup_attempt", { p_ip_hash: hash(1), p_limit: 5 });
+      expect(error).not.toBeNull();
+      const { data } = await c.from("signup_attempts").select("id");
+      expect(data ?? []).toEqual([]);
+    }
+  });
+  it("allows up to the limit per network, then refuses", async () => {
+    const results: boolean[] = [];
+    for (let i = 0; i < 4; i++) {
+      const { data, error } = await admin.rpc("register_signup_attempt", { p_ip_hash: hash(2), p_limit: 3 });
+      expect(error).toBeNull();
+      results.push(data as boolean);
+    }
+    expect(results).toEqual([true, true, true, false]);
+    // A different network is unaffected.
+    const { data } = await admin.rpc("register_signup_attempt", { p_ip_hash: hash(3), p_limit: 3 });
+    expect(data).toBe(true);
+  });
+  it("counts concurrent attempts correctly", async () => {
+    const all = await Promise.all(Array.from({ length: 8 }, () => admin.rpc("register_signup_attempt", { p_ip_hash: hash(4), p_limit: 5 })));
+    expect(all.filter((r) => r.data === true)).toHaveLength(5);
+  });
+});
+
+describe("roadmap progress summary", () => {
+  it("counts days done for the signed-in user only, and hides other people's custom paths", async () => {
+    const { data: topic } = await A.client.from("roadmap_topics").select("id").eq("career_path_id", templateId).order("phase").order("sort_order").limit(1).single();
+    const { data: steps } = await A.client.from("roadmap_topic_steps").select("id").eq("topic_id", topic!.id).order("day");
+    await A.client.from("user_step_progress").insert(steps!.slice(0, 2).map((s) => ({ user_id: A.id, step_id: s.id })));
+
+    // Expected values, computed exactly as the pages used to (download everything, count in JS).
+    const [{ data: totals }, { data: topicRows }, { data: prog }, { data: done }] = await Promise.all([
+      A.client.from("roadmap_topic_steps").select("id, topic_id, roadmap_topics!inner(career_path_id)").eq("roadmap_topics.career_path_id", templateId),
+      A.client.from("roadmap_topics").select("id").eq("career_path_id", templateId),
+      A.client.from("user_topic_progress").select("topic_id, status").eq("user_id", A.id),
+      A.client.from("user_step_progress").select("step_id").eq("user_id", A.id),
+    ]);
+    const doneSteps = new Set((done ?? []).map((d) => d.step_id));
+    const completed = new Set((prog ?? []).filter((p) => p.status === "completed").map((p) => p.topic_id));
+    let units = 0, unitsDone = 0, topicsDone = 0;
+    for (const t of topicRows ?? []) {
+      const ids = (totals ?? []).filter((x) => x.topic_id === t.id).map((x) => x.id);
+      if (completed.has(t.id)) topicsDone++;
+      if (ids.length) { units += ids.length; unitsDone += ids.filter((i) => doneSteps.has(i)).length; }
+      else { units += 1; unitsDone += completed.has(t.id) ? 1 : 0; }
+    }
+
+    const { data: a, error } = await A.client.rpc("roadmap_progress_summary", { p_path_id: templateId });
+    expect(error).toBeNull();
+    expect(a).toEqual([{ career_path_id: templateId, topics: topicRows!.length, topics_done: topicsDone, units, units_done: unitsDone }]);
+    expect(unitsDone).toBeGreaterThanOrEqual(2);
+    // Another user sees the same totals but none of A's progress.
+    const { data: b } = await B.client.rpc("roadmap_progress_summary", { p_path_id: templateId });
+    expect(b![0]!.units_done).toBe(0);
+    // A's private path is not visible to B.
+    const { data: bAll } = await B.client.rpc("roadmap_progress_summary");
+    expect((bAll ?? []).some((r: { career_path_id: string }) => r.career_path_id === aPathId)).toBe(false);
+    expect((bAll ?? []).length).toBe(CAREER_PATHS.length);
+    // Anonymous visitors cannot call it.
+    const { error: anonErr } = await anon.rpc("roadmap_progress_summary");
+    expect(anonErr).not.toBeNull();
+  });
+});

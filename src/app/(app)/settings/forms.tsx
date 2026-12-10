@@ -63,7 +63,7 @@ export function SettingsForms({ profile, email }: { profile: Profile; email: str
                 <Field label="Target role" htmlFor="targetRole" error={errors.targetRole?.[0]}><Input id="targetRole" name="targetRole" defaultValue={profile.target_role ?? ""} maxLength={100} /></Field>
               </div>
               <div className="rounded-xl bg-surface-2 p-3 text-sm">
-                Career domain: <span className="font-medium">{profile.career_domain ?? "Not set"}</span>. <Link href="/roadmaps" className="font-medium text-primary hover:underline">Change it by activating another roadmap</Link>.
+                Career domain: <span className="font-medium">{profile.career_domain ?? "Not set"}</span>. <Link prefetch={false} href="/roadmaps" className="font-medium text-primary hover:underline">Change it by activating another roadmap</Link>.
               </div>
               <Field label="Skills you want to develop" htmlFor="skills"><TagInput id="skills" value={skills} onChange={setSkills} /></Field>
               <Field label="Career goals" htmlFor="careerGoals"><Textarea id="careerGoals" name="careerGoals" defaultValue={profile.career_goals} maxLength={1000} rows={3} /></Field>

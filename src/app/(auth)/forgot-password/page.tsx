@@ -13,7 +13,7 @@ export default function ForgotPasswordPage() {
   const fe = state.fieldErrors ?? {};
   return (
     <>
-      <Link href="/login" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+      <Link prefetch={false} href="/login" className="inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" aria-hidden /> Back to log in
       </Link>
       <h1 className="mt-6 text-3xl font-bold">Reset your password</h1>

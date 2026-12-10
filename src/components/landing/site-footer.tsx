@@ -27,8 +27,8 @@ export function SiteFooter() {
         <div>
           <h2 className="text-sm font-semibold">Get started</h2>
           <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
-            <li><Link className="hover:text-foreground" href="/signup">Create your free account</Link></li>
-            <li><Link className="hover:text-foreground" href="/login">Log in</Link></li>
+            <li><Link prefetch={false} className="hover:text-foreground" href="/signup">Create your free account</Link></li>
+            <li><Link prefetch={false} className="hover:text-foreground" href="/login">Log in</Link></li>
             <li><a className="hover:text-foreground" href="#faq">FAQ</a></li>
           </ul>
         </div>

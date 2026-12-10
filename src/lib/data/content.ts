@@ -5,10 +5,12 @@ import type { AiTool, CareerPath, Quote } from "@/lib/types";
 
 export async function getQuoteOfTheDay(today: string): Promise<Quote | null> {
   const supabase = await createClient();
-  const { data } = await supabase.from("quotes").select("id, text, category, active").eq("active", true).order("id");
-  const list = (data ?? []) as Quote[];
-  const i = quoteIndexForDate(today, list.length);
-  return i >= 0 ? list[i]! : null;
+  // Count first, then fetch only today's quote (not all 200).
+  const { count } = await supabase.from("quotes").select("id", { count: "exact", head: true }).eq("active", true);
+  const i = quoteIndexForDate(today, count ?? 0);
+  if (i < 0) return null;
+  const { data } = await supabase.from("quotes").select("id, text, category, active").eq("active", true).order("id").range(i, i);
+  return ((data ?? [])[0] as Quote | undefined) ?? null;
 }
 
 export async function getFavoriteQuoteIds(userId: string): Promise<Set<number>> {
@@ -26,12 +28,11 @@ export async function getActiveRoadmap(userId: string) {
     .eq("is_active", true)
     .maybeSingle();
   if (!ur) return null;
-  const [{ data: path }, { data: topics }, { data: progress }, { data: steps }, { data: doneSteps }] = await Promise.all([
+  const [{ data: path }, { data: topics }, { data: progress }, { data: summary }] = await Promise.all([
     supabase.from("career_paths").select("*").eq("id", ur.career_path_id).maybeSingle(),
     supabase.from("roadmap_topics").select("id, phase, title, sort_order").eq("career_path_id", ur.career_path_id).order("phase").order("sort_order"),
     supabase.from("user_topic_progress").select("topic_id, status").eq("user_id", userId),
-    supabase.from("roadmap_topic_steps").select("id, topic_id, roadmap_topics!inner(career_path_id)").eq("roadmap_topics.career_path_id", ur.career_path_id),
-    supabase.from("user_step_progress").select("step_id").eq("user_id", userId),
+    supabase.rpc("roadmap_progress_summary", { p_path_id: ur.career_path_id }),
   ]);
   if (!path) return null;
   const status = new Map((progress ?? []).map((p) => [p.topic_id as string, p.status as string]));
@@ -46,18 +47,10 @@ export async function getActiveRoadmap(userId: string) {
     total: list.length,
     completed,
     inProgress,
+    // Day-based progress, counted in the database (topics without a daily plan count as one unit).
     percent: (() => {
-      // Day-based progress (topics without a daily plan count as one unit each).
-      const done = new Set((doneSteps ?? []).map((d) => d.step_id as string));
-      const byTopic = new Map<string, string[]>();
-      for (const st of steps ?? []) byTopic.set(st.topic_id as string, [...(byTopic.get(st.topic_id as string) ?? []), st.id as string]);
-      let d = 0, t = 0;
-      for (const topic of list) {
-        const ids = byTopic.get(topic.id);
-        if (ids?.length) { d += ids.filter((i) => done.has(i)).length; t += ids.length; }
-        else { d += status.get(topic.id) === "completed" ? 1 : 0; t += 1; }
-      }
-      return t ? Math.round((d / t) * 100) : 0;
+      const row = ((summary ?? []) as { units: number; units_done: number }[])[0];
+      return row?.units ? Math.round((row.units_done / row.units) * 100) : 0;
     })(),
     currentPhase: nextTopic?.phase ?? (list.length ? 7 : 1),
     nextTopic: nextTopic ? { id: nextTopic.id as string, title: nextTopic.title as string, phase: nextTopic.phase as number } : null,

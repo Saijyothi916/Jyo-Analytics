@@ -21,7 +21,7 @@ export function SignupForm() {
         <p className="mt-3 text-xs text-muted-foreground">Can&apos;t find it? Check your spam or promotions folder.</p>
         <ResendConfirmation email={state.values?.email ?? ""} label="Didn't get it? Send the email again" />
         <p className="mt-4 text-sm">
-          Already confirmed? <Link href="/login" className="font-medium text-primary hover:underline">Log in</Link>
+          Already confirmed? <Link prefetch={false} href="/login" className="font-medium text-primary hover:underline">Log in</Link>
         </p>
       </div>
     );
@@ -29,6 +29,11 @@ export function SignupForm() {
   return (
     <form action={action} className="space-y-4" noValidate>
       {state.error && <FormAlert kind="error">{state.error}</FormAlert>}
+      {/* Honeypot for bots: hidden from people and screen readers. */}
+      <div aria-hidden="true" className="absolute -left-[9999px] size-px overflow-hidden">
+        <label htmlFor="website">Leave this empty</label>
+        <input id="website" name="website" type="text" tabIndex={-1} autoComplete="off" defaultValue="" />
+      </div>
       <Field label="Your name" htmlFor="fullName" error={fe.fullName?.[0]}>
         <Input id="fullName" name="fullName" autoComplete="name" required defaultValue={state.values?.fullName} aria-invalid={!!fe.fullName} />
       </Field>

@@ -30,7 +30,7 @@ export default async function AdminPathPage({ params }: { params: Promise<{ id: 
   }
   return (
     <>
-      <Link href="/admin/roadmaps" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" aria-hidden /> All career paths</Link>
+      <Link prefetch={false} href="/admin/roadmaps" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="size-4" aria-hidden /> All career paths</Link>
       <PathEditor path={path} topics={topics} plans={plans} />
     </>
   );

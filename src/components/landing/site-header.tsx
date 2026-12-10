@@ -49,10 +49,10 @@ export function SiteHeader() {
         <div className="flex items-center gap-1.5">
           <ThemeToggle />
           <Button asChild variant="ghost" size="sm" className="hidden sm:inline-flex">
-            <Link href="/login">Log in</Link>
+            <Link prefetch={false} href="/login">Log in</Link>
           </Button>
           <Button asChild size="sm" className="hidden sm:inline-flex">
-            <Link href="/signup">Start Your Comeback</Link>
+            <Link prefetch={false} href="/signup">Start Your Comeback</Link>
           </Button>
           <Button
             variant="ghost"
@@ -82,8 +82,8 @@ export function SiteHeader() {
             ))}
           </nav>
           <div className="mt-6 grid gap-3">
-            <Button asChild size="lg"><Link href="/signup">Start Your Comeback</Link></Button>
-            <Button asChild size="lg" variant="outline"><Link href="/login">Log in</Link></Button>
+            <Button asChild size="lg"><Link prefetch={false} href="/signup">Start Your Comeback</Link></Button>
+            <Button asChild size="lg" variant="outline"><Link prefetch={false} href="/login">Log in</Link></Button>
           </div>
         </div>
       )}

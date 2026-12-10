@@ -169,3 +169,22 @@ integration; Supabase → Project Settings → API Keys → service_role / secre
 It is read only on the server and is never sent to browsers. Without it, the app falls back to email
 confirmation. Accounts created earlier that were never confirmed are confirmed automatically the next time
 the person logs in with the correct password.
+
+## Capacity and free-plan limits (checked 2026-12-10)
+
+Limits below are from the official pages (supabase.com/pricing, supabase.com/docs/guides/auth/rate-limits, vercel.com/docs/limits/fair-use-guidelines) on 2026-12-10.
+
+| Limit | Free plan | What Jyo Analytics uses |
+| --- | --- | --- |
+| Supabase monthly active users | 50,000 | One per member who logs in that month |
+| Supabase database size | 500 MB | Shared content is a few MB; each member adds a few KB per month |
+| Supabase egress | 5 GB / month | About 10–40 KB of database data per page view (after the launch optimisations) |
+| Supabase login limit | 150 per 5 min **per IP address** | Logins now run in each member's browser, so the limit applies to each member separately |
+| Supabase inactivity | Free projects pause after 1 week with no activity | Not an issue while members use the site; reopen from the dashboard if it happens |
+| Vercel function invocations | 1,000,000 / month | 1 per page view (background link prefetching is switched off) |
+| Vercel Active CPU | 4 CPU-hours / month | About 30–70 ms per page (measured on a production build) |
+| Vercel data transfer | 100 GB / month | 50–200 KB of HTML per page |
+
+**400 members:** sign-ups and logins are fine. If 400 members each open about 20 pages a day, that is roughly 240,000 page views a month. That is within the 1,000,000 invocations, but it uses about 2–4 of the 4 CPU-hours and 3–8 GB of the 5 GB Supabase egress, depending on how pages are mixed. Watch **Vercel → Usage** and **Supabase → Usage** in the first weeks. If either passes about 70%, upgrade that service to its paid plan. Vercel can pause a Hobby team that goes over its limits.
+
+**Abuse protection:** at most 100 new accounts per network per hour (`SIGNUP_LIMIT_PER_HOUR` overrides this), plus a hidden honeypot field for bots. Raise the limit before an event where many people sign up on the same Wi-Fi.

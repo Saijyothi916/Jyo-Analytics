@@ -35,6 +35,15 @@ All modules in the master brief are implemented, connected to the database, cove
 - **YouTube references (2026-12-10):** 57 free YouTube channels, each checked on youtube.com, are linked across the 16 roadmaps (115 links, 5–10 per path) in a "Watch on YouTube" section. Every topic also has a "Find videos" YouTube search link. Admins can edit these under Content → Resources.
 - **Interview, resume & LinkedIn (2026-12-10):** a new AI Learning Hub tab with step-by-step guides and 35 new prompts: interview practice for each of the 16 professions, plus general interview, LinkedIn and resume prompts. Tested with unit and E2E tests, and verified on the live site.
 
+- **Launch quality check (2026-12-10):**
+  - Logins now happen in the member's browser, so Supabase's per-IP login limit is not shared through Vercel's servers.
+  - Sign-ups are limited to 100 per network per hour, and a honeypot field catches bots.
+  - Roadmap percentages are counted in the database: the Roadmaps page data dropped from 148 KB to 12 KB per visit, and the dashboard from 72 KB to 33 KB.
+  - Background link prefetching is off, so each visit makes 1 server request instead of 15.
+  - A missing index was added.
+  - Capacity notes are in DEPLOYMENT.md.
+  - Tested: 75 unit, 38 database and 44 browser tests (1 skipped). A live burst of 400 requests, 50 at a time, all returned 200.
+
 ## Pending
 
 1. Promote the owner's account to admin (SQL in DEPLOYMENT.md § Step 6).

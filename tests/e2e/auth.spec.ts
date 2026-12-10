@@ -35,6 +35,41 @@ test("sign up, onboard, sign out and sign back in", async ({ page }) => {
   await expect(page).toHaveURL(/\/dashboard/);
 });
 
+test("login happens in the browser and returns to the page that was asked for", async ({ page }) => {
+  const email = await newUser(page, "browserlogin");
+  await logout(page);
+  await page.goto("/goals");
+  await expect(page).toHaveURL(/\/login\?next=%2Fgoals/);
+  // The password check goes straight from the browser to Supabase Auth, so its
+  // per-IP login limit applies to each member, not to our shared server.
+  const tokenCall = page.waitForRequest((r) => r.url().includes("/auth/v1/token") && r.method() === "POST");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+  await page.getByRole("button", { name: "Log in" }).click();
+  await tokenCall;
+  await page.waitForURL("**/goals");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(/goal/i);
+  // Field validation still works before anything is sent.
+  await logout(page);
+  await page.goto("/login");
+  await page.getByRole("button", { name: "Log in" }).click();
+  await expect(page.getByText("Enter a valid email address")).toBeVisible();
+});
+
+test("sign-up ignores bots that fill the hidden field", async ({ page }) => {
+  const email = uniqueEmail("bot");
+  await page.goto("/signup");
+  await page.getByLabel("Your name").fill("Bot");
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Create password", { exact: true }).fill(PASSWORD);
+  await page.getByLabel("Confirm password", { exact: true }).fill(PASSWORD);
+  await page.locator("#website").evaluate((el) => { (el as HTMLInputElement).value = "spam.example"; });
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByText("Something went wrong. Please try again.")).toBeVisible();
+  const { data } = await serviceClient().auth.admin.listUsers({ perPage: 1000 });
+  expect(data.users.some((u) => u.email === email)).toBe(false);
+});
+
 test("signup validates input, including matching passwords", async ({ page }) => {
   await page.goto("/signup");
   await expect(page.getByLabel("Create password", { exact: true })).toBeVisible();

@@ -40,7 +40,7 @@ export function AppShell({
           {items.map(({ href, label, icon: Icon }) => {
             const active = isActive(pathname, href);
             return (
-              <Link
+              <Link prefetch={false}
                 key={href}
                 href={href}
                 aria-current={active ? "page" : undefined}
@@ -84,7 +84,7 @@ export function AppShell({
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>
-                  <Link href="/settings"><Settings /> Settings</Link>
+                  <Link prefetch={false} href="/settings"><Settings /> Settings</Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild onSelect={(e) => e.preventDefault()}>
                   <SignOutButton />
@@ -106,7 +106,7 @@ export function AppShell({
             const active = isActive(pathname, href);
             return (
               <li key={href}>
-                <Link
+                <Link prefetch={false}
                   href={href}
                   aria-current={active ? "page" : undefined}
                   className={cn("flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium", active ? "text-primary" : "text-muted-foreground")}
@@ -147,7 +147,7 @@ export function AppShell({
             <ul className="grid grid-cols-2 gap-2">
               {mobileMore.map(({ href, label, icon: Icon }) => (
                 <li key={href}>
-                  <Link
+                  <Link prefetch={false}
                     href={href}
                     onClick={() => setMoreOpen(false)}
                     className={cn("flex items-center gap-3 rounded-2xl border p-4 text-sm font-medium", isActive(pathname, href) && "border-primary bg-lavender text-lavender-foreground")}

@@ -77,7 +77,7 @@ export default async function GoalsPage({ searchParams }: { searchParams: Promis
 
       <nav aria-label="Filter goals" className="mb-5 inline-flex rounded-xl bg-surface-2 p-1">
         {FILTERS.map((f) => (
-          <Link key={f.key} href={`/goals?filter=${f.key}`} aria-current={filter === f.key ? "page" : undefined}
+          <Link prefetch={false} key={f.key} href={`/goals?filter=${f.key}`} aria-current={filter === f.key ? "page" : undefined}
             className={cn("rounded-lg px-4 py-1.5 text-sm font-medium", filter === f.key ? "bg-surface text-foreground shadow-sm" : "text-muted-foreground hover:text-foreground")}>
             {f.label}
           </Link>

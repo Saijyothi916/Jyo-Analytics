@@ -79,7 +79,7 @@ export default async function RoadmapDetailPage({ params }: { params: Promise<{ 
 
   return (
     <>
-      <Link href="/roadmaps" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
+      <Link prefetch={false} href="/roadmaps" className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground">
         <ArrowLeft className="size-4" aria-hidden /> All roadmaps
       </Link>
       <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">

@@ -100,7 +100,7 @@ export default async function TrackerPage({ searchParams }: { searchParams: Prom
       <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <nav aria-label="Tracker views" className="inline-flex w-full rounded-xl bg-surface-2 p-1 sm:w-auto">
           {VIEWS.map(({ key, label, icon: Icon }) => (
-            <Link
+            <Link prefetch={false}
               key={key}
               href={href(key, date)}
               aria-current={view === key ? "page" : undefined}
@@ -114,10 +114,10 @@ export default async function TrackerPage({ searchParams }: { searchParams: Prom
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <Button asChild variant="outline" size="icon-sm"><Link href={href(view, prev)} aria-label="Previous period"><ChevronLeft /></Link></Button>
+          <Button asChild variant="outline" size="icon-sm"><Link prefetch={false} href={href(view, prev)} aria-label="Previous period"><ChevronLeft /></Link></Button>
           <p className="min-w-0 flex-1 text-center text-sm font-medium sm:min-w-48">{periodLabel}</p>
-          <Button asChild variant="outline" size="icon-sm"><Link href={href(view, next)} aria-label="Next period"><ChevronRight /></Link></Button>
-          {date !== today && <Button asChild variant="secondary" size="sm"><Link href={href(view, today)}>Today</Link></Button>}
+          <Button asChild variant="outline" size="icon-sm"><Link prefetch={false} href={href(view, next)} aria-label="Next period"><ChevronRight /></Link></Button>
+          {date !== today && <Button asChild variant="secondary" size="sm"><Link prefetch={false} href={href(view, today)}>Today</Link></Button>}
         </div>
       </div>
 
@@ -198,7 +198,7 @@ export default async function TrackerPage({ searchParams }: { searchParams: Prom
                 return (
                   <section key={d} aria-label={formatLong(d)} className={cn("rounded-2xl border bg-surface p-3", d === today && "border-primary ring-1 ring-primary")}>
                     <div className="mb-2 flex items-center justify-between">
-                      <Link href={href("day", d)} className="text-sm font-semibold hover:text-primary">{formatWeekday(d)} {formatShort(d)}</Link>
+                      <Link prefetch={false} href={href("day", d)} className="text-sm font-semibold hover:text-primary">{formatWeekday(d)} {formatShort(d)}</Link>
                       <span className="text-xs tabular-nums text-muted-foreground">{c.total ? `${c.percent}%` : ""}</span>
                     </div>
                     {list.length ? (
@@ -272,7 +272,7 @@ export default async function TrackerPage({ searchParams }: { searchParams: Prom
                     const level = !s || !s.total ? 0 : s.percent === 100 ? 4 : s.percent >= 60 ? 3 : s.percent >= 30 ? 2 : 1;
                     const bg = ["bg-surface-2", "bg-lavender", "bg-lavender-strong", "bg-[var(--chart-1)]/70 text-white", "bg-primary text-primary-foreground"][level];
                     return (
-                      <Link
+                      <Link prefetch={false}
                         key={d}
                         href={href("day", d)}
                         className={cn(

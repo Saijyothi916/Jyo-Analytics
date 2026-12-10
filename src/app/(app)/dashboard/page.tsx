@@ -73,12 +73,12 @@ export default async function DashboardPage() {
   const nextTask = todayTasks.find((t) => !t.completed);
 
   const next = nextTask
-    ? { title: `Next up: ${nextTask.title}`, text: "Finish this one and you have made real progress today.", cta: <Button asChild><Link href="/tracker">Open today&apos;s plan <ArrowRight /></Link></Button> }
+    ? { title: `Next up: ${nextTask.title}`, text: "Finish this one and you have made real progress today.", cta: <Button asChild><Link prefetch={false} href="/tracker">Open today&apos;s plan <ArrowRight /></Link></Button> }
     : todayTasks.length === 0
       ? roadmap?.nextTopic
         ? { title: `Start with: ${roadmap.nextTopic.title}`, text: `Phase ${roadmap.nextTopic.phase} of your ${roadmap.path.name} roadmap. Add it to today with one click.`, cta: <AddTopicButton topicId={roadmap.nextTopic.id} /> }
         : { title: "Plan one small step for today", text: "Pick something you can finish in 30 minutes.", cta: <TaskDialog defaultDate={today} trigger={<Button><Plus /> Add a task</Button>} /> }
-      : { title: "Everything planned for today is done", text: "Rest well, or take one bonus step on your roadmap.", cta: <Button asChild variant="secondary"><Link href="/roadmaps">View roadmap</Link></Button> };
+      : { title: "Everything planned for today is done", text: "Rest well, or take one bonus step on your roadmap.", cta: <Button asChild variant="secondary"><Link prefetch={false} href="/roadmaps">View roadmap</Link></Button> };
 
   return (
     <>
@@ -122,7 +122,7 @@ export default async function DashboardPage() {
                   ) : (
                     <EmptyState icon={ListChecks} title="Nothing planned yet" description="Add one small task, or pull the next topic from your roadmap." className="py-6" />
                   )}
-                  {todayTasks.length > 5 && <Link href="/tracker" className="mt-3 inline-block text-sm font-medium text-primary hover:underline">See all {todayTasks.length} tasks</Link>}
+                  {todayTasks.length > 5 && <Link prefetch={false} href="/tracker" className="mt-3 inline-block text-sm font-medium text-primary hover:underline">See all {todayTasks.length} tasks</Link>}
                 </div>
               </div>
               {(carryRows?.length ?? 0) > 0 && (
@@ -165,7 +165,7 @@ export default async function DashboardPage() {
                 <CardTitle className="flex items-center gap-2"><Route className="size-4 text-primary" aria-hidden /> Active career roadmap</CardTitle>
                 <CardDescription>{roadmap ? `${roadmap.targetDays}-day target · started ${roadmap.startedOn}` : "Choose a roadmap to guide your learning"}</CardDescription>
               </div>
-              <Button asChild variant="ghost" size="sm"><Link href={roadmap ? `/roadmaps/${roadmap.path.slug}` : "/roadmaps"}>Open <ArrowRight /></Link></Button>
+              <Button asChild variant="ghost" size="sm"><Link prefetch={false} href={roadmap ? `/roadmaps/${roadmap.path.slug}` : "/roadmaps"}>Open <ArrowRight /></Link></Button>
             </CardHeader>
             <CardContent>
               {roadmap ? (
@@ -183,7 +183,7 @@ export default async function DashboardPage() {
                   </div>
                 </div>
               ) : (
-                <Button asChild><Link href="/roadmaps">Browse roadmaps</Link></Button>
+                <Button asChild><Link prefetch={false} href="/roadmaps">Browse roadmaps</Link></Button>
               )}
               {roadmap?.nextTopic && (
                 <div className="mt-4 flex flex-col gap-3 rounded-2xl bg-surface-2 p-4 sm:flex-row sm:items-center sm:justify-between">
@@ -221,13 +221,13 @@ export default async function DashboardPage() {
                   ))}
                 </ul>
               </div>
-              <Button asChild variant="outline" size="sm" className="mt-4 w-full"><Link href="/career">Improve your score</Link></Button>
+              <Button asChild variant="outline" size="sm" className="mt-4 w-full"><Link prefetch={false} href="/career">Improve your score</Link></Button>
             </CardContent>
           </Card>
 
           {/* Goals */}
           <Card>
-            <CardHeader className="flex-row items-center justify-between"><CardTitle className="flex items-center gap-2"><Target className="size-4 text-primary" aria-hidden /> Goal progress</CardTitle><Button asChild variant="ghost" size="sm"><Link href="/goals">All goals</Link></Button></CardHeader>
+            <CardHeader className="flex-row items-center justify-between"><CardTitle className="flex items-center gap-2"><Target className="size-4 text-primary" aria-hidden /> Goal progress</CardTitle><Button asChild variant="ghost" size="sm"><Link prefetch={false} href="/goals">All goals</Link></Button></CardHeader>
             <CardContent>
               {goals.length ? (
                 <ul className="space-y-4">
@@ -242,7 +242,7 @@ export default async function DashboardPage() {
               ) : (
                 <div className="text-sm text-muted-foreground">
                   No active goals yet. A 30-day challenge is a great place to start.
-                  <Button asChild size="sm" variant="secondary" className="mt-3 w-full"><Link href="/goals">Set a goal</Link></Button>
+                  <Button asChild size="sm" variant="secondary" className="mt-3 w-full"><Link prefetch={false} href="/goals">Set a goal</Link></Button>
                 </div>
               )}
             </CardContent>
@@ -250,7 +250,7 @@ export default async function DashboardPage() {
 
           {/* AI tools */}
           <Card>
-            <CardHeader className="flex-row items-center justify-between"><CardTitle className="flex items-center gap-2"><Bot className="size-4 text-primary" aria-hidden /> AI tools for you</CardTitle><Button asChild variant="ghost" size="sm"><Link href="/ai-hub">AI Hub</Link></Button></CardHeader>
+            <CardHeader className="flex-row items-center justify-between"><CardTitle className="flex items-center gap-2"><Bot className="size-4 text-primary" aria-hidden /> AI tools for you</CardTitle><Button asChild variant="ghost" size="sm"><Link prefetch={false} href="/ai-hub">AI Hub</Link></Button></CardHeader>
             <CardContent>
               <ul className="space-y-3">
                 {tools.map((t) => (

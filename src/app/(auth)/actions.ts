@@ -1,10 +1,12 @@
 "use server";
 
+import { createHash } from "node:crypto";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createAdminClient, findUserIdByEmail } from "@/lib/supabase/admin";
+import { friendlyAuthError } from "@/lib/auth-messages";
 import { fieldErrors, forgotSchema, loginSchema, resetSchema, safeNext, signupSchema } from "@/lib/validation";
 
 export type AuthState = {
@@ -24,21 +26,21 @@ async function origin() {
   return host ? `${proto}://${host}` : "http://localhost:3000";
 }
 
+/** SHA-256 of the visitor's IP (Vercel sets x-forwarded-for to the real client IP). */
+async function networkHash() {
+  const h = await headers();
+  const ip = (h.get("x-forwarded-for") ?? "").split(",")[0].trim() || h.get("x-real-ip") || "";
+  return ip ? createHash("sha256").update(`jyo-signup:${ip}`).digest("hex") : null;
+}
+
+// At most this many new accounts per network per hour (a whole class on one
+// Wi-Fi can still join; automated mass sign-ups are stopped).
+// SIGNUP_LIMIT_PER_HOUR (server-only) can change it, e.g. for automated tests.
+const SIGNUPS_PER_NETWORK_PER_HOUR = Number(process.env.SIGNUP_LIMIT_PER_HOUR) > 0 ? Number(process.env.SIGNUP_LIMIT_PER_HOUR) : 100;
+
 const NOT_READY: AuthState = {
   error: "Jyo Analytics is still being connected to its database. Please try again in a few minutes.",
 };
-
-// Map Supabase Auth errors to friendly, non-technical messages.
-function friendly(message: string) {
-  const m = message.toLowerCase();
-  if (m.includes("invalid login credentials")) return "That email and password do not match. Please try again.";
-  if (m.includes("email not confirmed")) return "Please confirm your email first. Check your inbox for the confirmation link.";
-  if (m.includes("already registered") || m.includes("already been registered")) return "An account with this email already exists. Try logging in instead.";
-  if (m.includes("rate limit") || m.includes("too many")) return "Too many attempts. Please wait a minute and try again.";
-  if (m.includes("weak") || m.includes("password")) return "Please choose a stronger password.";
-  if (m.includes("same") && m.includes("password")) return "Your new password must be different from the old one.";
-  return "Something went wrong. Please try again.";
-}
 
 export async function signUpAction(_: AuthState, formData: FormData): Promise<AuthState> {
   if (!isSupabaseConfigured()) return NOT_READY;
@@ -51,11 +53,24 @@ export async function signUpAction(_: AuthState, formData: FormData): Promise<Au
   const parsed = signupSchema.safeParse(raw);
   const values = { fullName: raw.fullName, email: raw.email };
   if (!parsed.success) return { fieldErrors: fieldErrors(parsed.error), values };
+  // Honeypot: a hidden field people never see. Bots that fill it get a generic answer.
+  if (String(formData.get("website") ?? "") !== "") return { error: "Something went wrong. Please try again.", values };
 
   // Preferred: create the account already confirmed (no confirmation email),
   // then send the person to the login page.
   const admin = createAdminClient();
   if (admin) {
+    const ipHash = await networkHash();
+    if (ipHash) {
+      const { data: allowed, error: limitError } = await admin.rpc("register_signup_attempt", {
+        p_ip_hash: ipHash,
+        p_limit: SIGNUPS_PER_NETWORK_PER_HOUR,
+      });
+      // If the check itself fails (e.g. migration not applied yet), do not block real people.
+      if (!limitError && allowed === false) {
+        return { error: "Too many new accounts from this network in the last hour. Please try again later.", values };
+      }
+    }
     const { error } = await admin.auth.admin.createUser({
       email: parsed.data.email,
       password: parsed.data.password,
@@ -66,7 +81,7 @@ export async function signUpAction(_: AuthState, formData: FormData): Promise<Au
       if (/already|registered|exists/i.test(error.message)) {
         return { error: "An account with this email already exists. Please log in instead.", values };
       }
-      return { error: friendly(error.message), values };
+      return { error: friendlyAuthError(error.message), values };
     }
     redirect("/login?created=1");
   }
@@ -81,7 +96,7 @@ export async function signUpAction(_: AuthState, formData: FormData): Promise<Au
       emailRedirectTo: `${await origin()}/auth/callback?next=/onboarding`,
     },
   });
-  if (error) return { error: friendly(error.message), values };
+  if (error) return { error: friendlyAuthError(error.message), values };
   if (data.session) redirect("/onboarding");
   return {
     message: `Your Jyo Analytics account has been created. We've sent an email to ${parsed.data.email}. Open it and click "Confirm my account" to start your comeback.`,
@@ -108,8 +123,24 @@ export async function signInAction(_: AuthState, formData: FormData): Promise<Au
       ({ error } = await supabase.auth.signInWithPassword(parsed.data));
     }
   }
-  if (error) return { error: friendly(error.message), values };
+  if (error) return { error: friendlyAuthError(error.message), values };
   redirect(safeNext(String(formData.get("next") ?? ""), "/dashboard"));
+}
+
+/**
+ * Accounts created before confirmation emails were switched off may still be
+ * unconfirmed. Confirms such an account so the browser can retry the login
+ * (which still needs the correct password). Returns whether it changed anything.
+ */
+export async function confirmLegacyAccountAction(email: string): Promise<boolean> {
+  if (!isSupabaseConfigured()) return false;
+  const parsed = loginSchema.shape.email.safeParse(email);
+  if (!parsed.success) return false;
+  const admin = createAdminClient();
+  const user = admin ? await findUserIdByEmail(parsed.data) : null;
+  if (!admin || !user || user.confirmed) return false;
+  const { error } = await admin.auth.admin.updateUserById(user.id, { email_confirm: true });
+  return !error;
 }
 
 export async function forgotPasswordAction(_: AuthState, formData: FormData): Promise<AuthState> {
@@ -123,7 +154,7 @@ export async function forgotPasswordAction(_: AuthState, formData: FormData): Pr
     redirectTo: `${await origin()}/auth/callback?next=/reset-password`,
   });
   if (error && /rate limit|too many/i.test(error.message)) {
-    return { error: friendly(error.message), values: raw };
+    return { error: friendlyAuthError(error.message), values: raw };
   }
   // Same message whether or not the account exists.
   return { message: "If an account exists for that email, a password reset link is on its way. It expires in one hour.", values: raw };
@@ -141,7 +172,7 @@ export async function resetPasswordAction(_: AuthState, formData: FormData): Pro
   const { data: userData } = await supabase.auth.getUser();
   if (!userData.user) return { error: "Your reset link has expired. Please request a new one." };
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
-  if (error) return { error: friendly(error.message) };
+  if (error) return { error: friendlyAuthError(error.message) };
   redirect("/dashboard?passwordUpdated=1");
 }
 

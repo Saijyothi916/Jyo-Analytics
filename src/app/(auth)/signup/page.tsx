@@ -11,7 +11,7 @@ export default function SignupPage() {
       <p className="mt-2 text-muted-foreground">Starting again is a strength. Create your free account.</p>
       <div className="mt-8"><SignupForm /></div>
       <p className="mt-8 text-center text-sm text-muted-foreground">
-        Already have an account? <Link href="/login" className="font-medium text-primary hover:underline">Log in</Link>
+        Already have an account? <Link prefetch={false} href="/login" className="font-medium text-primary hover:underline">Log in</Link>
       </p>
     </>
   );

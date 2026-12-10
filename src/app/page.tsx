@@ -134,7 +134,7 @@ export default function HomePage() {
               </p>
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
                 <Button asChild size="lg">
-                  <Link href="/signup">Start Your Comeback <ArrowRight /></Link>
+                  <Link prefetch={false} href="/signup">Start Your Comeback <ArrowRight /></Link>
                 </Button>
                 <Button asChild size="lg" variant="outline">
                   <a href="#roadmaps">Explore Your Career Roadmap</a>
@@ -283,7 +283,7 @@ export default function HomePage() {
             <div className="order-1 lg:order-2">
               <SectionHeading eyebrow="AI Learning Hub" title="Learn to use AI in your profession" text="Discover how assistants and coding tools support data analysts, developers, marketers and designers. Every tool shows its official website, use cases and example prompts, and pricing only when it has been verified." />
               <Button asChild variant="secondary" className="mt-8">
-                <Link href="/signup">Open the AI Learning Hub <ChevronRight /></Link>
+                <Link prefetch={false} href="/signup">Open the AI Learning Hub <ChevronRight /></Link>
               </Button>
             </div>
           </div>
@@ -374,7 +374,7 @@ export default function HomePage() {
                 Progress matters more than perfection. Set up your personalised plan in about two minutes.
               </p>
               <Button asChild size="lg" className="mt-8">
-                <Link href="/signup">Start Your Comeback <ArrowRight /></Link>
+                <Link prefetch={false} href="/signup">Start Your Comeback <ArrowRight /></Link>
               </Button>
               <p className="mt-6 font-display text-xs font-bold uppercase tracking-[0.18em] text-primary">
                 Your One-Path Gateway to a Stronger Career

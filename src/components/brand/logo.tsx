@@ -13,7 +13,7 @@ export function LogoMark({ className }: { className?: string }) {
 
 export function Logo({ href = "/", className, compact }: { href?: string; className?: string; compact?: boolean }) {
   return (
-    <Link href={href} className={cn("group inline-flex items-center gap-2.5 rounded-lg", className)} aria-label="Jyo Analytics home">
+    <Link prefetch={false} href={href} className={cn("group inline-flex items-center gap-2.5 rounded-lg", className)} aria-label="Jyo Analytics home">
       <LogoMark className="transition-transform duration-300 group-hover:-rotate-6" />
       {!compact && (
         <span className="font-display text-[17px] font-bold tracking-tight">

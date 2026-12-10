@@ -14,8 +14,8 @@ export default function NotFound() {
         <h1 className="mt-6 text-3xl font-bold">This page took a career break</h1>
         <p className="mt-2 text-muted-foreground">We could not find what you were looking for. Let&apos;s get you back on track.</p>
         <div className="mt-8 flex justify-center gap-3">
-          <Button asChild><Link href="/dashboard">Go to dashboard</Link></Button>
-          <Button asChild variant="outline"><Link href="/">Home</Link></Button>
+          <Button asChild><Link prefetch={false} href="/dashboard">Go to dashboard</Link></Button>
+          <Button asChild variant="outline"><Link prefetch={false} href="/">Home</Link></Button>
         </div>
       </div>
     </main>

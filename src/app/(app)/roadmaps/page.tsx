@@ -16,39 +16,28 @@ export const metadata: Metadata = { title: "Career Roadmaps" };
 export default async function RoadmapsPage() {
   const { user } = await requireProfile();
   const supabase = await createClient();
-  const [{ data: paths }, { data: topics }, { data: progress }, { data: mine }, { data: allSteps }, { data: doneRows }] = await Promise.all([
-    supabase.from("career_paths").select("*").order("sort_order").order("created_at"),
-    supabase.from("roadmap_topics").select("id, career_path_id"),
-    supabase.from("user_topic_progress").select("topic_id, status").eq("user_id", user.id),
+  const [{ data: paths }, { data: summary }, { data: mine }] = await Promise.all([
+    supabase.from("career_paths").select("id, slug, name, summary, icon, is_template, owner_id, published, sort_order, created_at").order("sort_order").order("created_at"),
+    // Percentages are counted in the database (one row per path) instead of
+    // downloading every lesson id.
+    supabase.rpc("roadmap_progress_summary"),
     supabase.from("user_roadmaps").select("career_path_id, is_active, target_days").eq("user_id", user.id),
-    supabase.from("roadmap_topic_steps").select("id, topic_id"),
-    supabase.from("user_step_progress").select("step_id").eq("user_id", user.id),
   ]);
-  const doneStepIds = new Set((doneRows ?? []).map((r) => r.step_id as string));
-  const stepsPerTopic = new Map<string, string[]>();
-  for (const st of allSteps ?? []) stepsPerTopic.set(st.topic_id as string, [...(stepsPerTopic.get(st.topic_id as string) ?? []), st.id as string]);
-  const done = new Set((progress ?? []).filter((p) => p.status === "completed").map((p) => p.topic_id));
   const stats = new Map<string, { total: number; done: number; units: number; unitsDone: number }>();
-  for (const t of topics ?? []) {
-    const s = stats.get(t.career_path_id) ?? { total: 0, done: 0, units: 0, unitsDone: 0 };
-    s.total++;
-    if (done.has(t.id)) s.done++;
-    const ids = stepsPerTopic.get(t.id);
-    if (ids?.length) { s.units += ids.length; s.unitsDone += ids.filter((i) => doneStepIds.has(i)).length; }
-    else { s.units += 1; s.unitsDone += done.has(t.id) ? 1 : 0; }
-    stats.set(t.career_path_id, s);
+  for (const r of (summary ?? []) as { career_path_id: string; topics: number; topics_done: number; units: number; units_done: number }[]) {
+    stats.set(r.career_path_id, { total: r.topics, done: r.topics_done, units: r.units, unitsDone: r.units_done });
   }
-  const all = (paths ?? []) as CareerPath[];
+  const all = (paths ?? []) as Pick<CareerPath, "id" | "slug" | "name" | "summary" | "icon" | "is_template" | "owner_id">[];
   const active = (mine ?? []).find((m) => m.is_active);
   const templates = all.filter((p) => p.is_template);
   const custom = all.filter((p) => !p.is_template && p.owner_id === user.id);
 
-  const PathCard = ({ p }: { p: CareerPath }) => {
+  const PathCard = ({ p }: { p: (typeof all)[number] }) => {
     const s = stats.get(p.id) ?? { total: 0, done: 0, units: 0, unitsDone: 0 };
     const pctDone = s.units ? Math.round((s.unitsDone / s.units) * 100) : 0;
     const isActive = active?.career_path_id === p.id;
     return (
-      <Link
+      <Link prefetch={false}
         href={`/roadmaps/${p.slug}`}
         className="group flex flex-col rounded-2xl border bg-surface p-5 transition-all duration-200 hover:-translate-y-0.5 hover:border-lavender-strong hover:shadow-card"
       >
@@ -72,14 +61,14 @@ export default async function RoadmapsPage() {
       <PageHeader
         title="Career Roadmaps"
         description="Seven phases from Foundation to Job Readiness. Track every topic and turn it into today's task."
-        actions={<Button asChild variant="secondary"><Link href="/roadmaps/new"><Plus /> Custom path</Link></Button>}
+        actions={<Button asChild variant="secondary"><Link prefetch={false} href="/roadmaps/new"><Plus /> Custom path</Link></Button>}
       />
       <section aria-labelledby="custom-title" className="mb-10">
         <h2 id="custom-title" className="mb-3 text-lg font-semibold">Your custom paths</h2>
         {custom.length ? (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{custom.map((p) => <PathCard key={p.id} p={p} />)}</div>
         ) : (
-          <EmptyState icon={Sprout} title="Create a path that fits you" description="Working towards a role that is not listed? Build your own roadmap with your own topics." action={<Button asChild><Link href="/roadmaps/new"><Plus /> Create custom path</Link></Button>} />
+          <EmptyState icon={Sprout} title="Create a path that fits you" description="Working towards a role that is not listed? Build your own roadmap with your own topics." action={<Button asChild><Link prefetch={false} href="/roadmaps/new"><Plus /> Create custom path</Link></Button>} />
         )}
       </section>
       <section aria-labelledby="templates-title">
