@@ -182,6 +182,9 @@ test("creator's LinkedIn and Topmate links are on the landing page, footer and l
   const TOPMATE = "https://topmate.io/sai_jyothi_a";
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Built by Saijyothi" })).toBeVisible();
+  const photo = page.getByRole("img", { name: "Saijyothi, creator of Jyo Analytics" });
+  await expect(photo).toBeVisible();
+  expect(await photo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
   await expect(page.getByTestId("creator-linkedin")).toHaveAttribute("href", LINKEDIN);
   await expect(page.getByTestId("creator-topmate")).toHaveAttribute("href", TOPMATE);
   await expect(page.getByTestId("creator-linkedin")).toHaveAttribute("target", "_blank");

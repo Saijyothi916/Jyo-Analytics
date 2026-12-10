@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight, Baby, BookOpen, Bot, Briefcase, CalendarDays, Check, ChevronRight, Clock, Copy,
@@ -352,8 +353,16 @@ export default function HomePage() {
         <section id="creator" className="scroll-mt-20 py-20" aria-labelledby="creator-title">
           <div className="mx-auto max-w-4xl px-4 sm:px-6">
             <div className="flex flex-col items-center gap-8 rounded-[2rem] border bg-surface p-8 text-center shadow-card sm:p-12 md:flex-row md:items-center md:text-left">
-              <div aria-hidden className="grid size-28 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,var(--primary),#8a6bd1)] font-display text-4xl font-bold text-white shadow-card">
-                S
+              <div className="shrink-0 rounded-full bg-[linear-gradient(135deg,var(--primary),var(--peach-strong))] p-1 shadow-card">
+                {/* Pre-sized file served as-is (no image-optimisation quota used). */}
+                <Image
+                  src="/images/saijyothi.jpg"
+                  alt="Saijyothi, creator of Jyo Analytics"
+                  width={168}
+                  height={168}
+                  unoptimized
+                  className="size-36 rounded-full border-4 border-surface object-cover sm:size-40"
+                />
               </div>
               <div>
                 <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary">Meet the creator</p>
