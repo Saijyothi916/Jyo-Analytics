@@ -7,6 +7,11 @@ export const BRAND = {
   name: "Jyo Analytics",
   tagline: "Your One-Path Gateway to a Stronger Career",
   creator: "Created by Saijyothi",
+  creatorName: "Saijyothi",
+  links: {
+    linkedin: "https://www.linkedin.com/in/sai-jyothi-ambati-3568521b8",
+    topmate: "https://topmate.io/sai_jyothi_a",
+  },
 } as const;
 
 export const CAREER_STATUS_LABELS: Record<CareerStatus, string> = {

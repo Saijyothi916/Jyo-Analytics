@@ -1,4 +1,5 @@
 import { Logo } from "@/components/brand/logo";
+import { CreatorLinks } from "@/components/brand/creator-links";
 import { ThemeToggle } from "@/components/brand/theme-toggle";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
@@ -16,6 +17,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
             “Take your time, learn your skills, and trust your comeback.”
           </blockquote>
           <p className="mt-10 text-sm opacity-90">Created by Saijyothi</p>
+          <CreatorLinks variant="compact" tone="inverse" className="mt-2" />
         </div>
       </aside>
       <div className="flex flex-col">

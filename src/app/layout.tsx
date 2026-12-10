@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   description:
     "Jyo Analytics helps career returners, freshers, job seekers and career switchers rebuild confidence, learn job-ready skills and take one meaningful step every day.",
   applicationName: "Jyo Analytics",
-  authors: [{ name: "Saijyothi" }],
+  authors: [{ name: "Saijyothi", url: "https://www.linkedin.com/in/sai-jyothi-ambati-3568521b8" }],
   creator: "Saijyothi",
   keywords: ["career comeback", "career break", "women returning to work", "learning tracker", "career roadmap", "job readiness"],
   openGraph: {

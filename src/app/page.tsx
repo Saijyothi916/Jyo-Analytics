@@ -5,6 +5,7 @@ import {
   Sparkles, Sprout, Target, TrendingUp, Trophy, UserRound,
 } from "lucide-react";
 import { SiteHeader } from "@/components/landing/site-header";
+import { CreatorLinks } from "@/components/brand/creator-links";
 import { SiteFooter } from "@/components/landing/site-footer";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -343,6 +344,26 @@ export default function HomePage() {
                   </figcaption>
                 </figure>
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Meet the creator */}
+        <section id="creator" className="scroll-mt-20 py-20" aria-labelledby="creator-title">
+          <div className="mx-auto max-w-4xl px-4 sm:px-6">
+            <div className="flex flex-col items-center gap-8 rounded-[2rem] border bg-surface p-8 text-center shadow-card sm:p-12 md:flex-row md:items-center md:text-left">
+              <div aria-hidden className="grid size-28 shrink-0 place-items-center rounded-full bg-[linear-gradient(135deg,var(--primary),#8a6bd1)] font-display text-4xl font-bold text-white shadow-card">
+                S
+              </div>
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary">Meet the creator</p>
+                <h2 id="creator-title" className="mt-2 text-3xl font-bold">Built by Saijyothi</h2>
+                <p className="mt-3 leading-relaxed text-muted-foreground">
+                  Jyo Analytics was created to give everyone, especially people returning after a career break, one clear path to a stronger career.
+                  Connect on LinkedIn, or book a session on Topmate.
+                </p>
+                <CreatorLinks variant="buttons" className="mt-6 justify-center md:justify-start" />
+              </div>
             </div>
           </div>
         </section>

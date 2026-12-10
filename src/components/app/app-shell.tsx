@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { LogOut, MoreHorizontal, Settings, X } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { CreatorLinks } from "@/components/brand/creator-links";
 import { ThemeToggle } from "@/components/brand/theme-toggle";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
@@ -60,6 +61,7 @@ export function AppShell({
             Your One-Path Gateway to a Stronger Career
           </p>
           <p className="mt-1 text-xs text-muted-foreground">Created by Saijyothi</p>
+          <CreatorLinks variant="compact" className="mt-2" />
         </div>
       </aside>
 

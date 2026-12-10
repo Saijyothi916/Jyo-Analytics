@@ -176,3 +176,20 @@ test("health endpoint reports a ready database without exposing data", async ({ 
   expect(body.quotes).toBeGreaterThanOrEqual(200);
   expect(JSON.stringify(body)).not.toMatch(/eyJ|sb_|@/);
 });
+
+test("creator's LinkedIn and Topmate links are on the landing page, footer and login page", async ({ page }) => {
+  const LINKEDIN = "https://www.linkedin.com/in/sai-jyothi-ambati-3568521b8";
+  const TOPMATE = "https://topmate.io/sai_jyothi_a";
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Built by Saijyothi" })).toBeVisible();
+  await expect(page.getByTestId("creator-linkedin")).toHaveAttribute("href", LINKEDIN);
+  await expect(page.getByTestId("creator-topmate")).toHaveAttribute("href", TOPMATE);
+  await expect(page.getByTestId("creator-linkedin")).toHaveAttribute("target", "_blank");
+  const footer = page.locator("footer");
+  await expect(footer.getByRole("link", { name: /Connect on LinkedIn/ })).toHaveAttribute("href", LINKEDIN);
+  await expect(footer.getByRole("link", { name: /Book a session on Topmate/ })).toHaveAttribute("href", TOPMATE);
+  await page.goto("/login");
+  if ((page.viewportSize()?.width ?? 0) >= 1024) {
+    await expect(page.getByRole("link", { name: /^Topmate/ })).toHaveAttribute("href", TOPMATE);
+  }
+});

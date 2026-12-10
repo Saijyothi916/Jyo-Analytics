@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { Heart } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { CreatorLinks } from "@/components/brand/creator-links";
+import { BRAND } from "@/lib/constants";
 
 export function SiteFooter() {
   return (
     <footer className="border-t bg-surface">
-      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 sm:grid-cols-2 md:grid-cols-[1.4fr_1fr_1fr_1.1fr]">
         <div>
           <Logo />
           <p className="mt-4 max-w-sm font-display text-sm font-semibold uppercase tracking-[0.14em] text-primary">
@@ -32,12 +34,16 @@ export function SiteFooter() {
             <li><a className="hover:text-foreground" href="#faq">FAQ</a></li>
           </ul>
         </div>
+        <div>
+          <h2 className="text-sm font-semibold">Connect with the creator</h2>
+          <CreatorLinks className="mt-3" />
+        </div>
       </div>
       <div className="border-t">
         <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-4 py-6 text-sm text-muted-foreground sm:flex-row sm:px-6">
           <p>© {new Date().getFullYear()} Jyo Analytics. All rights reserved.</p>
           <p className="inline-flex items-center gap-1.5">
-            Created by <span className="font-semibold text-foreground">Saijyothi</span>
+            Created by <a href={BRAND.links.linkedin} target="_blank" rel="noopener noreferrer" className="font-semibold text-foreground underline-offset-2 hover:underline">Saijyothi<span className="sr-only"> on LinkedIn (opens in a new tab)</span></a>
             <Heart className="size-3.5 fill-peach-strong text-peach-strong" aria-hidden />
           </p>
         </div>
