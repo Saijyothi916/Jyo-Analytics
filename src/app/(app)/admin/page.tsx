@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { CircleCheck, CircleX, Database, KeyRound, Server, ShieldCheck } from "lucide-react";
 import { getAdminHealth } from "@/lib/data/admin";
+import { getSiteUrl } from "@/lib/env";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
@@ -9,11 +10,15 @@ export const metadata: Metadata = { title: "Admin" };
 export default async function AdminOverview() {
   const { stats: s, ok: dbOk, dbMs } = await getAdminHealth();
 
+  const siteUrl = getSiteUrl();
+  const siteUrlOk = siteUrl.startsWith("https://") && !/localhost|127\.0\.0\.1/.test(siteUrl);
+  const siteUrlSource = process.env.NEXT_PUBLIC_SITE_URL ? "from NEXT_PUBLIC_SITE_URL" : "detected from Vercel automatically";
+
   const checks = [
     { icon: Database, label: "Database connection", ok: dbOk, detail: !dbOk ? "Query failed" : `Responded in ${dbMs} ms` },
     { icon: KeyRound, label: "Supabase URL & publishable key configured", ok: Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && (process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY)), detail: "Values are never displayed" },
     { icon: ShieldCheck, label: "No service-role key exposed to the browser", ok: !Object.keys(process.env).some((k) => k.startsWith("NEXT_PUBLIC_") && /SERVICE|SECRET/i.test(k)), detail: "Checked NEXT_PUBLIC_* variable names" },
-    { icon: Server, label: "Site URL configured", ok: Boolean(process.env.NEXT_PUBLIC_SITE_URL), detail: process.env.NEXT_PUBLIC_SITE_URL ? "Used for auth email links" : "Falls back to request origin" },
+    { icon: Server, label: "Site URL configured", ok: siteUrlOk, detail: siteUrlOk ? `${siteUrl} (${siteUrlSource})` : `${siteUrl} — set NEXT_PUBLIC_SITE_URL to the public address` },
     { icon: CircleCheck, label: "Motivation library complete (≥ 200 active quotes)", ok: (s.active_quotes ?? 0) >= 200, detail: `${s.active_quotes ?? 0} active quotes` },
   ];
 
