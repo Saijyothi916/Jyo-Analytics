@@ -70,8 +70,8 @@ function HeroPreview() {
       <div className="rounded-3xl border bg-surface p-4 shadow-pop sm:p-5" aria-hidden>
         <div className="flex items-center justify-between">
           <div>
-            <p className="text-xs text-muted-foreground">Good morning,</p>
-            <p className="font-display text-lg font-semibold">Welcome back, Priya</p>
+            <p className="text-xs text-muted-foreground">Welcome back,</p>
+            <p className="font-display text-lg font-semibold">Hello Jyo 👋</p>
           </div>
           <Badge tone="peach"><Flame /> 6-day streak</Badge>
         </div>
