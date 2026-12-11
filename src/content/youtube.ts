@@ -16,6 +16,13 @@ const ALL_TECH = [
 ];
 
 export const YOUTUBE_CHANNELS: YouTubeChannel[] = [
+  // Full-length courses (single videos), chosen by the site owner
+  { title: "SQL Course for Beginners (Programming with Mosh)", url: "https://www.youtube.com/watch?v=7S_tz1z_5bA", description: "Full course: learn SQL from scratch in one video.", paths: ["data-analyst", "data-scientist", "data-engineer", "backend-developer", "business-analyst"] },
+  { title: "Learn Power BI in 7 Hours (Satish Dhawale)", url: "https://www.youtube.com/watch?v=KdC5R7oPCAI", description: "Full course: Power BI from beginner to advanced, with a dashboard project.", paths: ["data-analyst", "business-analyst", "digital-marketing-analyst"] },
+  { title: "Excel for Data Analysis in 4 Hours (Chandoo)", url: "https://www.youtube.com/watch?v=7QNgqq154gE", description: "Full course: Excel for data analysis, with free practice files.", paths: ["data-analyst", "business-analyst", "digital-marketing-analyst"] },
+  { title: "Digital Marketing Full Course (Simplilearn)", url: "https://www.youtube.com/watch?v=qnBhOVH1QQ8&list=PLEiEAq2VkUUJpNuSQGmZIX_hIYnBV6Dna", description: "Full course and playlist: digital marketing for beginners.", paths: ["digital-marketing-analyst", "seo-specialist", "meta-ads-specialist"] },
+  { title: "UI UX Design Full Course (Simplilearn)", url: "https://www.youtube.com/watch?v=h87xnT004Aw", description: "Full course: UI/UX design from the basics.", paths: ["ui-ux-designer", "frontend-developer"] },
+
   // Everyone in tech
   { title: "freeCodeCamp.org", url: "https://www.youtube.com/@freecodecamp", description: "Long, free full courses on programming, data, cloud, security and more.", paths: ALL_TECH },
   { title: "CS50 (Harvard)", url: "https://www.youtube.com/cs50", description: "Harvard's free computer science lectures, including Python, SQL, web and AI.", paths: ["python-developer", "full-stack-developer", "frontend-developer", "backend-developer", "ai-engineer"] },

@@ -191,6 +191,9 @@ test("roadmap: YouTube channels and a video search link for each topic", async (
   await expect(channels.first()).toBeVisible();
   expect(await channels.count()).toBeGreaterThanOrEqual(5);
   await expect(page.getByTestId("youtube-channels").getByRole("link", { name: /Alex The Analyst/ })).toHaveAttribute("href", "https://www.youtube.com/@AlexTheAnalyst");
+  // Full-length courses chosen by the site owner.
+  await expect(page.getByTestId("youtube-channels").getByRole("link", { name: /SQL Course for Beginners/ })).toHaveAttribute("href", "https://www.youtube.com/watch?v=7S_tz1z_5bA");
+  await expect(page.getByTestId("youtube-channels").getByRole("link", { name: /Excel for Data Analysis/ })).toBeVisible();
   const topic = page.getByTestId("topic-row").filter({ hasText: "Spreadsheet fundamentals" });
   const href = await topic.getByTestId("topic-videos").getAttribute("href");
   expect(href).toBe("https://www.youtube.com/results?search_query=Spreadsheet%20fundamentals%20Data%20Analyst%20tutorial");
