@@ -25,7 +25,7 @@ const AUDIENCES = [
 
 const FEATURES = [
   { icon: ListChecks, title: "Universal daily tracker", text: "Plan tasks for any profession, log time and notes, and see daily, weekly and monthly progress." },
-  { icon: Route, title: "16 career roadmaps", text: "Seven phases from Foundation to Job Readiness, with progress you can track topic by topic." },
+  { icon: Route, title: "18 career roadmaps", text: "Seven phases from Foundation to Job Readiness, with progress you can track topic by topic." },
   { icon: Bot, title: "AI Learning Hub", text: "Learn how AI tools support your profession, with copy-ready prompts and verified pricing notes." },
   { icon: Target, title: "Goal planner", text: "Daily, weekly and monthly goals plus 30, 60 and 90-day comeback challenges." },
   { icon: Briefcase, title: "Career readiness centre", text: "Resume, portfolio, LinkedIn and interview checklists, projects and a job application tracker." },
@@ -47,7 +47,7 @@ const DEMO_TESTIMONIALS = [
 const FAQS = [
   { q: "Is Jyo Analytics free to use?", a: "Yes. Creating an account and using the tracker, roadmaps, motivation library, AI Learning Hub, goal planner and career readiness tools is free." },
   { q: "I have been away from work for years. Is this for me?", a: "Absolutely. Jyo Analytics was designed with career returners in mind. Start with small daily steps; the app never punishes missed days, and it welcomes you back whenever you return." },
-  { q: "Which careers are supported?", a: "There are 16 ready-made roadmaps, including Data Analyst, Data Scientist, Full Stack Developer, Cloud Engineer, Cybersecurity Analyst, Business Analyst and UI/UX Designer. You can also create your own custom career path." },
+  { q: "Which careers are supported?", a: "There are 18 ready-made roadmaps, including Data Analyst, Data Scientist, Full Stack Developer, Cloud Engineer, Cybersecurity Analyst, Business Analyst, Digital Marketing, SEO Specialist, Meta Ads Specialist and UI/UX Designer. You can also create your own custom career path." },
   { q: "Does Jyo Analytics guarantee a job?", a: "No platform can honestly guarantee employment. Jyo Analytics helps you build skills, structure your preparation and stay consistent, which are the things within your control." },
   { q: "How is AI tool pricing kept accurate?", a: "Pricing and free-plan details are shown only when they have been checked against the provider's official pricing page, with the date it was verified. Otherwise we link you to the official page." },
   { q: "Is my data private?", a: "Your tasks, goals, notes and applications are private to your account. The database enforces row-level security so other users cannot read your data." },
@@ -143,7 +143,7 @@ export default function HomePage() {
                 </Button>
               </div>
               <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
-                {["Free to start", "16 career roadmaps", "Works on any device"].map((t) => (
+                {["Free to start", "18 career roadmaps", "Works on any device"].map((t) => (
                   <li key={t} className="inline-flex items-center gap-1.5"><Check className="size-4 text-success" aria-hidden /> {t}</li>
                 ))}
               </ul>
@@ -200,7 +200,7 @@ export default function HomePage() {
                   { icon: CalendarDays, t: "Daily, weekly, monthly and calendar views" },
                   { icon: Clock, t: "Planned vs actual learning time" },
                   { icon: Flame, t: "Gentle streaks that celebrate returning" },
-                  { icon: Lightbulb, t: "Career templates for 16 professions, or your own" },
+                  { icon: Lightbulb, t: "Career templates for 18 professions, or your own" },
                 ].map(({ icon: Icon, t }) => (
                   <li key={t} className="flex items-center gap-3 text-sm">
                     <span className="grid size-8 place-items-center rounded-lg bg-lavender text-lavender-foreground"><Icon className="size-4" aria-hidden /></span>

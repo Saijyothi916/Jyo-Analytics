@@ -15,7 +15,7 @@ Jyo Analytics is a career comeback, skill development, motivation and productivi
 | **Dashboard** | Greeting, a single clear "next step", today's tasks, daily completion ring, streak, weekly hours and completion, quote of the day, active roadmap, goals, matched AI tools, career readiness score. |
 | **Daily tracker** | Add / edit / delete / complete tasks with priority, category, planned vs actual minutes, notes, skill, resource link. Day, week, month and calendar views, charts, history, streaks. Supportive, never punishing. |
 | **Motivation library** | 200 original quotes in 10 categories, daily rotation, favourites, sharing, search, filters, optional daily reminders. |
-| **Career roadmaps** | 16 career templates × 7 phases (Foundation → Job Readiness), 336 topics, per-topic status, "add to today", 30/60/90-day targets with pace guidance, learning resources, custom career paths. |
+| **Career roadmaps** | 18 career templates × 7 phases (Foundation → Job Readiness), 378 topics, per-topic status, "add to today", 30/60/90-day targets with pace guidance, learning resources, custom career paths. |
 | **AI Learning Hub** | 15 tools from OpenAI, Anthropic, Google, Microsoft, GitHub, Cursor, Hugging Face, Canva and Figma; profession / provider / category / pricing filters; 48 copy-ready prompts. Pricing appears **only** when verified on the official page, with the verification date. |
 | **Goal planner** | Daily, weekly, monthly goals, 30/60-day challenges and a 90-day comeback plan with progress, status, priority, skills and linked roadmap. |
 | **Career readiness centre** | Resume, portfolio, LinkedIn and interview checklists, project tracker, skills-gap assessment, job application tracker (6 statuses, follow-up reminders), readiness score. |

@@ -19,13 +19,13 @@ export const metadata: Metadata = {
     type: "website",
     siteName: "Jyo Analytics",
     title: "Jyo Analytics — Your One-Path Gateway to a Stronger Career",
-    description: "Daily learning tracker, 16 career roadmaps, AI learning hub and job-readiness tools in one place. Created by Saijyothi.",
+    description: "Daily learning tracker, 18 career roadmaps, AI learning hub and job-readiness tools in one place. Created by Saijyothi.",
     url: "/",
   },
   twitter: {
     card: "summary_large_image",
     title: "Jyo Analytics — Your One-Path Gateway to a Stronger Career",
-    description: "Daily learning tracker, 16 career roadmaps, AI learning hub and job-readiness tools in one place.",
+    description: "Daily learning tracker, 18 career roadmaps, AI learning hub and job-readiness tools in one place.",
   },
   appleWebApp: { capable: true, title: "Jyo Analytics", statusBarStyle: "default" },
 };

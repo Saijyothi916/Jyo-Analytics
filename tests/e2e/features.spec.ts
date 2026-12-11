@@ -208,3 +208,22 @@ test("settings: profile changes persist", async ({ page }) => {
   await page.getByRole("radio", { name: "Dark" }).click();
   await expect(page.locator("html")).toHaveClass(/dark/);
 });
+
+test("SEO Specialist and Meta Ads Specialist roadmaps are complete", async ({ page }) => {
+  await newUser(page, "marketing");
+  await page.goto("/roadmaps");
+  for (const name of ["SEO Specialist", "Meta Ads Specialist", "Digital Marketing Analyst"]) await expect(page.getByRole("link", { name: new RegExp(name) }).first()).toBeVisible();
+  await page.goto("/roadmaps/seo-specialist");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("SEO Specialist");
+  await expect(page.getByTestId("topic-row").filter({ hasText: "Keyword research" })).toBeVisible();
+  await expect(page.getByTestId("youtube-channels").getByRole("link", { name: /Moz/ })).toHaveAttribute("href", "https://www.youtube.com/@Moz");
+  await page.goto("/roadmaps/meta-ads-specialist");
+  const row = page.getByTestId("topic-row").filter({ hasText: "Audience targeting" });
+  await expect(row).toBeVisible();
+  await row.getByRole("button", { name: "Day-by-day plan" }).click().catch(() => {});
+  await expect(page.getByTestId("youtube-channels").getByRole("link", { name: /Ben Heath/ })).toBeVisible();
+  await page.goto("/ai-hub");
+  await page.getByLabel("Profession").selectOption("Meta Ads Specialist");
+  await page.getByRole("tab", { name: /Interview, resume/ }).click();
+  await expect(page.getByTestId("guide-interview").getByTestId("ai-prompt").filter({ hasText: "Meta Ads specialist interview practice" })).toBeVisible();
+});

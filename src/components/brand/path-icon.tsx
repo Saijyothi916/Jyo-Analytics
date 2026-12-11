@@ -1,6 +1,6 @@
 import {
   BarChart3, BrainCircuit, Briefcase, Cloud, Code2, Coffee, Compass, Database, FlaskConical,
-  Layers, Megaphone, MonitorSmartphone, Palette, Server, ShieldCheck, Smartphone, Sparkles,
+  Layers, Megaphone, MonitorSmartphone, Palette, Search, Server, ShieldCheck, Smartphone, Sparkles, Target,
   type LucideIcon,
 } from "lucide-react";
 
@@ -22,6 +22,8 @@ const ICONS: Record<string, LucideIcon> = {
   megaphone: Megaphone,
   palette: Palette,
   compass: Compass,
+  search: Search,
+  target: Target,
 };
 
 export const PATH_ICON_NAMES = Object.keys(ICONS);

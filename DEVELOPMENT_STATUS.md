@@ -44,6 +44,12 @@ All modules in the master brief are implemented, connected to the database, cove
   - Capacity notes are in DEPLOYMENT.md.
   - Tested: 75 unit, 38 database and 44 browser tests (1 skipped). A live burst of 400 requests, 50 at a time, all returned 200.
 
+- **SEO Specialist and Meta Ads Specialist (2026-12-11):** two new career paths, bringing the total to 18.
+  - Each has 7 phases, 21 topics and 53 day-by-day lessons.
+  - Each has 7 verified YouTube channels: Moz, Neil Patel and Nathan Gotch for SEO; Ben Heath, Jon Loomer, Surfside PPC, Dara Denney and Nick Theriot for Meta Ads; plus Google's and marketing channels.
+  - Each also has learning resources, 5 AI prompts, an interview-practice prompt and matched AI tools.
+  - Added by migration 0900 (idempotent) and verified in production: 18 paths, 378 topics, 1,073 lessons.
+
 ## Pending
 
 1. Promote the owner's account to admin (SQL in DEPLOYMENT.md § Step 6).

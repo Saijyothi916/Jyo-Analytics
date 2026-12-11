@@ -80,12 +80,24 @@ export const YOUTUBE_CHANNELS: YouTubeChannel[] = [
   { title: "Adriana Girdler", url: "https://www.youtube.com/@AdrianaGirdler", description: "Process improvement, project management and business analysis.", paths: ["business-analyst"] },
 
   // Marketing
-  { title: "Google Analytics (official)", url: "https://www.youtube.com/@googleanalytics", description: "Official Google Analytics tutorials.", paths: ["digital-marketing-analyst"] },
-  { title: "Google Search Central (official)", url: "https://www.youtube.com/@GoogleSearchCentral", description: "Official guidance on SEO and how Google Search works.", paths: ["digital-marketing-analyst"] },
-  { title: "Ahrefs", url: "https://www.youtube.com/@AhrefsCom", description: "SEO, keyword research and content marketing tutorials.", paths: ["digital-marketing-analyst"] },
-  { title: "Semrush", url: "https://www.youtube.com/@Semrush", description: "SEO, content and digital marketing lessons.", paths: ["digital-marketing-analyst"] },
-  { title: "HubSpot Marketing", url: "https://www.youtube.com/@HubSpotMarketing", description: "Inbound marketing, email and social media strategy.", paths: ["digital-marketing-analyst"] },
+  { title: "Google Analytics (official)", url: "https://www.youtube.com/@googleanalytics", description: "Official Google Analytics tutorials.", paths: ["digital-marketing-analyst", "seo-specialist", "meta-ads-specialist"] },
+  { title: "Google Search Central (official)", url: "https://www.youtube.com/@GoogleSearchCentral", description: "Official guidance on SEO and how Google Search works.", paths: ["digital-marketing-analyst", "seo-specialist"] },
+  { title: "Ahrefs", url: "https://www.youtube.com/@AhrefsCom", description: "SEO, keyword research and content marketing tutorials.", paths: ["digital-marketing-analyst", "seo-specialist"] },
+  { title: "Semrush", url: "https://www.youtube.com/@Semrush", description: "SEO, content and digital marketing lessons.", paths: ["digital-marketing-analyst", "seo-specialist"] },
+  { title: "HubSpot Marketing", url: "https://www.youtube.com/@HubSpotMarketing", description: "Inbound marketing, email and social media strategy.", paths: ["digital-marketing-analyst", "meta-ads-specialist"] },
   { title: "Think with Google", url: "https://www.youtube.com/@ThinkWithGoogle", description: "Marketing insights and consumer research from Google.", paths: ["digital-marketing-analyst"] },
+
+  // SEO
+  { title: "Moz", url: "https://www.youtube.com/@Moz", description: "SEO lessons, including the long-running Whiteboard Friday series.", paths: ["seo-specialist"] },
+  { title: "Neil Patel", url: "https://www.youtube.com/neilpatel", description: "SEO and digital marketing tips for growing website traffic.", paths: ["seo-specialist", "digital-marketing-analyst"] },
+  { title: "Nathan Gotch", url: "https://www.youtube.com/@NathanGotch", description: "Practical SEO tutorials: keywords, content and ranking.", paths: ["seo-specialist"] },
+
+  // Meta Ads
+  { title: "Ben Heath", url: "https://www.youtube.com/@BenHeath", description: "Facebook and Instagram ads tutorials and strategy.", paths: ["meta-ads-specialist"] },
+  { title: "Jon Loomer", url: "https://www.youtube.com/@JonLoomer", description: "In-depth Meta advertising tutorials and Ads Manager walkthroughs.", paths: ["meta-ads-specialist"] },
+  { title: "Surfside PPC", url: "https://www.youtube.com/@SurfsidePPC", description: "Step-by-step tutorials for Facebook, Instagram and Google ads.", paths: ["meta-ads-specialist", "digital-marketing-analyst"] },
+  { title: "Dara Denney", url: "https://www.youtube.com/@DaraDenney", description: "Ad creative, paid social strategy and testing ideas.", paths: ["meta-ads-specialist"] },
+  { title: "Nick Theriot", url: "https://www.youtube.com/@nicktheriot", description: "Paid advertising for e-commerce brands, including Meta ads.", paths: ["meta-ads-specialist"] },
 
   // Design
   { title: "Figma (official)", url: "https://www.youtube.com/@Figma", description: "Official Figma tutorials, features and design talks.", paths: ["ui-ux-designer"] },

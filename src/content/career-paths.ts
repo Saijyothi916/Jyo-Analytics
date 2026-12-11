@@ -735,4 +735,92 @@ export const CAREER_PATHS: CareerPathContent[] = [
       readiness("UI/UX designer"),
     ],
   },
+  {
+    slug: "seo-specialist",
+    name: "SEO Specialist",
+    icon: "search",
+    summary: "Help websites get found on Google and grow organic traffic.",
+    intro:
+      "SEO specialists research what people search for, improve websites so search engines understand them, and track the traffic and leads that follow. It suits curious people who enjoy writing, analysis and steady improvement.",
+    foundations: ["How search engines work", "Search intent", "Content and copywriting basics", "Spreadsheets"],
+    tools: ["Google Search Console", "Google Analytics", "Keyword research tools", "Site crawlers", "Spreadsheets"],
+    projects: ["Full SEO audit", "Keyword strategy for a niche", "Content brief and optimised page", "Monthly SEO report"],
+    phases: [
+      [
+        "How search engines work | Crawling, indexing, ranking and search intent. | 4",
+        "SEO and the marketing funnel | Where organic search fits with paid, social and email. | 3",
+        "Spreadsheets for SEO | Formulas, filters and pivots for keyword and page data. | 5",
+      ],
+      [
+        "Keyword research | Search intent, volume, difficulty and keyword mapping. | 8",
+        "On-page SEO | Titles, headings, meta descriptions, internal links and content. | 6",
+        "Technical SEO basics | Sitemaps, robots.txt, canonicals, redirects and page speed. | 8",
+      ],
+      [
+        "Google Search Console | Performance reports, indexing and fixing issues. | 6",
+        "Google Analytics for SEO | Organic traffic, landing pages and conversions. | 6",
+        "Content briefs and optimisation | Plan and improve pages that match search intent. | 6",
+      ],
+      [
+        "Link building and digital PR | Earn quality links the ethical way. | 6",
+        "Local SEO | Google Business Profile, reviews and local pages. | 4",
+        "Structured data and Core Web Vitals | Schema markup and page experience. | 6",
+      ],
+      [
+        "Portfolio: full SEO audit | Audit a real website and prioritise the fixes. | 10",
+        "Portfolio: keyword strategy | Research and map keywords for a niche site. | 8",
+        "Portfolio: grow a site | Publish, track and report results for four weeks. | 10",
+      ],
+      [
+        "SEO interview questions | Technical, on-page, content and reporting questions. | 4",
+        "Case exercise: traffic drop | Diagnose a sudden fall in organic traffic. | 4",
+        "Present an SEO report | Explain results and next steps to a stakeholder. | 2",
+      ],
+      readiness("SEO specialist"),
+    ],
+  },
+  {
+    slug: "meta-ads-specialist",
+    name: "Meta Ads Specialist",
+    icon: "target",
+    summary: "Run Facebook and Instagram ad campaigns that bring real results.",
+    intro:
+      "Meta Ads specialists plan, launch and improve paid campaigns on Facebook and Instagram. They combine creative thinking, audience understanding and numbers, and many businesses of every size need these skills.",
+    foundations: ["Marketing funnel", "Audiences and offers", "Ad metrics", "Spreadsheets"],
+    tools: ["Meta Ads Manager", "Meta Business Suite", "Meta Pixel and Conversions API", "Google Analytics", "Spreadsheets or Looker Studio"],
+    projects: ["Campaign case study", "Creative testing plan", "Campaign performance report", "Retargeting funnel plan"],
+    phases: [
+      [
+        "Digital marketing fundamentals | Funnel, audiences, offers and the customer journey. | 4",
+        "How Meta ads work | The auction, delivery, objectives and placements on Facebook and Instagram. | 4",
+        "Ad metrics that matter | CPM, CTR, CPC, CPA, ROAS and frequency. | 4",
+      ],
+      [
+        "Meta Business Suite and Ads Manager | Business portfolio, ad accounts, pages and permissions. | 5",
+        "Campaign structure | Campaigns, ad sets and ads; choosing objectives and budgets. | 6",
+        "Audience targeting | Core, custom, lookalike and broad audiences. | 6",
+      ],
+      [
+        "Ad creative and copy | Hooks, formats (image, video, carousel, Reels) and copy that converts. | 8",
+        "Meta Pixel and Conversions API | Events, conversion tracking and testing events. | 6",
+        "Launch a practice campaign | Set up a small campaign from start to finish. | 6",
+      ],
+      [
+        "Testing and optimisation | A/B tests, creative testing and reading results. | 6",
+        "Retargeting and funnels | Warm audiences, sequences and offers. | 5",
+        "Scaling and budgets | When and how to scale, budget types and bid strategies. | 5",
+      ],
+      [
+        "Portfolio: campaign case study | Objective, setup, results and learnings. | 8",
+        "Portfolio: creative test plan | Design and document a creative testing plan. | 6",
+        "Portfolio: performance report | A clear dashboard and insights for one campaign. | 6",
+      ],
+      [
+        "Meta Ads interview questions | Objectives, audiences, metrics and attribution. | 4",
+        "Case exercise: rising costs | Diagnose a jump in cost per result and propose fixes. | 4",
+        "Walk through your ads account | Explain your structure and decisions confidently. | 2",
+      ],
+      readiness("Meta Ads specialist"),
+    ],
+  },
 ];

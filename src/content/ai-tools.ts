@@ -32,7 +32,7 @@ const ALL_TECH = [
   "Full Stack Developer", "Frontend Developer", "Backend Developer", "App Developer",
   "AI Engineer", "Machine Learning Engineer", "Cloud Engineer", "Cybersecurity Analyst",
 ];
-const ALL_ROLES = [...ALL_TECH, "Business Analyst", "Digital Marketing Analyst", "UI/UX Designer"];
+const ALL_ROLES = [...ALL_TECH, "Business Analyst", "Digital Marketing Analyst", "UI/UX Designer", "SEO Specialist", "Meta Ads Specialist"];
 
 export const AI_TOOLS: AiToolContent[] = [
   {
@@ -175,7 +175,7 @@ export const AI_TOOLS: AiToolContent[] = [
       "AI assistance inside Microsoft 365 apps such as Word, Excel, PowerPoint, Outlook and Teams.",
     features: ["Drafting in Word", "Formula and analysis help in Excel", "Slide creation in PowerPoint", "Meeting summaries"],
     useCases: ["Automate Excel analysis", "Draft reports", "Summarise meetings"],
-    roles: ["Data Analyst", "Business Analyst", "Digital Marketing Analyst"],
+    roles: ["Data Analyst", "Business Analyst", "Digital Marketing Analyst", "SEO Specialist", "Meta Ads Specialist"],
     availability: "unverified",
     pricingNote: UNVERIFIED_NOTE,
     lastVerified: null,
@@ -191,7 +191,7 @@ export const AI_TOOLS: AiToolContent[] = [
       "Business intelligence platform for data modelling and dashboards. Copilot features can help write DAX, build report pages and summarise data, subject to licensing.",
     features: ["Interactive dashboards", "Data modelling", "DAX assistance with Copilot", "Report summaries"],
     useCases: ["Generate a DAX measure", "Draft a report page", "Explain a dashboard to stakeholders"],
-    roles: ["Data Analyst", "Business Analyst", "Digital Marketing Analyst", "Data Engineer"],
+    roles: ["Data Analyst", "Business Analyst", "Digital Marketing Analyst", "Data Engineer", "Meta Ads Specialist"],
     availability: "freemium",
     pricingNote:
       "Power BI: free account available; Power BI Pro $14.00 per user/month (paid yearly). Copilot is listed as included only with Fabric/Premium-level plans; Copilot pricing itself not verified.",
@@ -258,7 +258,7 @@ export const AI_TOOLS: AiToolContent[] = [
       "Online design platform with AI features for generating and editing images, text and layouts for social posts, presentations and resumes.",
     features: ["AI image and text generation", "Templates", "Presentation design", "Brand kits"],
     useCases: ["Design a resume", "Create social media posts", "Build a portfolio presentation"],
-    roles: ["Digital Marketing Analyst", "UI/UX Designer", "Business Analyst"],
+    roles: ["Digital Marketing Analyst", "UI/UX Designer", "Business Analyst", "Meta Ads Specialist", "SEO Specialist"],
     availability: "unverified",
     pricingNote: UNVERIFIED_NOTE,
     lastVerified: null,
@@ -345,6 +345,18 @@ export const AI_PROMPTS: AiPromptContent[] = [
   { role: "Business Analyst", category: "Process", title: "Map an as-is process", prompt: "Here is how a process works today: [describe]. Produce an as-is process outline with steps, owners and pain points, then propose a to-be process with expected benefits." },
   { role: "UI/UX Designer", category: "Research", title: "Plan user interviews", prompt: "I am designing [product] for [users]. Write a 30-minute user interview guide: goals, warm-up, 10 open-ended questions, and how to synthesise the findings." },
   { role: "UI/UX Designer", category: "Critique", title: "Critique a screen", prompt: "Critique this screen description/screenshot: [paste]. Evaluate hierarchy, spacing, typography, contrast, accessibility and clarity of the main action. Suggest specific improvements.", toolSlug: "figma-ai" },
+  // SEO Specialist
+  { role: "SEO Specialist", category: "Keyword Research", title: "Build a keyword map", prompt: "I run a website about [topic] for [audience] in [location]. Suggest 30 keyword ideas grouped by search intent (informational, commercial, transactional, local). Map each group to a page type and suggest a page title. Mark which ideas I must check in a real keyword tool for volume and difficulty." },
+  { role: "SEO Specialist", category: "On-page SEO", title: "Optimise a page", prompt: "Here is a page's current title, meta description, headings and first 200 words: [paste]. The target keyword is [keyword] and the search intent is [intent]. Rewrite the title (under 60 characters) and meta description (under 155 characters), suggest a better heading structure, and list 5 internal links I should add." },
+  { role: "SEO Specialist", category: "Technical SEO", title: "Explain Search Console issues", prompt: "Google Search Console shows these issues for my site: [paste issue names and example URLs]. Explain each issue in simple words, how serious it is, how to check it, and the fix, in priority order." },
+  { role: "SEO Specialist", category: "Content", title: "Write a content brief", prompt: "Create an SEO content brief for the keyword [keyword] for [audience]. Include search intent, a suggested title, an H2/H3 outline, questions to answer, internal links to add, and how to make it more helpful than typical results. Do not invent statistics." },
+  { role: "SEO Specialist", category: "Reporting", title: "Monthly SEO report", prompt: "Here is my monthly data: [paste clicks, impressions, CTR, average position, top pages and conversions]. Write a short monthly SEO report for a manager: what improved, what dropped and likely reasons, and 3 priorities for next month." },
+  // Meta Ads Specialist
+  { role: "Meta Ads Specialist", category: "Campaign Planning", title: "Plan a Meta ads campaign", prompt: "Plan a Facebook and Instagram campaign for [business/product] with a budget of [amount] per [day/month]. Goal: [goal]. Recommend the campaign objective, audience approach, budget split, ad formats, placements, and the metrics to watch in the first 7 days." },
+  { role: "Meta Ads Specialist", category: "Ad Creative", title: "Write ad hooks and copy", prompt: "Write 5 scroll-stopping hooks and 3 short ad copy variations (primary text, headline and call to action) for [product] aimed at [audience]. Main benefit: [benefit]. Tone: [tone]. Keep claims honest and follow Meta's advertising policies." },
+  { role: "Meta Ads Specialist", category: "Optimisation", title: "Diagnose a struggling campaign", prompt: "My Meta campaign data for the last [days] days: [paste spend, impressions, CPM, CTR, CPC, conversions, CPA, ROAS and frequency by ad set and ad]. Explain what the numbers suggest, the most likely problems (audience, creative, offer, landing page or tracking), and 3 tests to run next." },
+  { role: "Meta Ads Specialist", category: "Testing", title: "Creative testing plan", prompt: "Create a 2-week creative testing plan for [product] on Meta ads with a budget of [amount]. Include what to test (hooks, formats, angles), how to structure the test, how long to run it, and how to decide the winner." },
+  { role: "Meta Ads Specialist", category: "Tracking", title: "Check my conversion tracking", prompt: "I sell [product] on [website platform]. Explain step by step how to check that my Meta Pixel and conversion events are set up correctly, what each standard event means for my funnel, and common tracking mistakes to avoid." },
   // Career (everyone)
   { role: "All Roles", category: "Career Comeback", title: "Explain a career break confidently", prompt: "I took a career break from [year] to [year] because of [reason you are comfortable sharing]. During that time I [skills, volunteering, learning]. Help me write a short, confident, honest explanation for interviews and for my resume summary." },
   { role: "All Roles", category: "Resume", title: "Tailor my resume to a job", prompt: "Here is my resume: [paste]. Here is the job description: [paste]. Suggest specific edits so my resume matches the role honestly, rewrite my summary, and list keywords I am missing." },

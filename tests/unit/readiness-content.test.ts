@@ -31,8 +31,8 @@ describe("motivation library content", () => {
 });
 
 describe("career roadmaps content", () => {
-  const required = ["Data Analyst", "Data Scientist", "Data Engineer", "Java Developer", "Python Developer", "Full Stack Developer", "Frontend Developer", "Backend Developer", "App Developer", "AI Engineer", "Machine Learning Engineer", "Cloud Engineer", "Cybersecurity Analyst", "Business Analyst", "Digital Marketing Analyst", "UI/UX Designer"];
-  it("covers all 16 required careers", () => expect(CAREER_PATHS.map((p) => p.name).sort()).toEqual([...required].sort()));
+  const required = ["Data Analyst", "Data Scientist", "Data Engineer", "Java Developer", "Python Developer", "Full Stack Developer", "Frontend Developer", "Backend Developer", "App Developer", "AI Engineer", "Machine Learning Engineer", "Cloud Engineer", "Cybersecurity Analyst", "Business Analyst", "Digital Marketing Analyst", "UI/UX Designer", "SEO Specialist", "Meta Ads Specialist"];
+  it("covers all 18 required careers", () => expect(CAREER_PATHS.map((p) => p.name).sort()).toEqual([...required].sort()));
   it("has topics in all 7 phases for every career, in 'title | description | hours' format", () => {
     for (const p of CAREER_PATHS) {
       expect(p.phases).toHaveLength(7);
